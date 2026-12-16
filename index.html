@@ -60,6 +60,7 @@ dialog h2{font-size:28px}
 .result,.after{margin-top:14px}
 #flavorList{margin-top:8px}
 .flavor{grid-template-columns:21% 1fr;padding:3px 0;line-height:1.28;font-size:15px}
+#help .flavor img{height:auto;object-fit:contain;border-radius:10px}
 .flavor strong{display:block;font-weight:400;font-size:18px}
 #resume,#home{flex-shrink:0}
 #help:not([hidden])+#resume{height:46px;font-size:21px;margin:16px auto 6px}
@@ -110,7 +111,7 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
   </article>
   <article hidden>
    <h3>푸딩마다 다른 능력이 있어요</h3>
-   <img src="guide/power.jpg" alt="2층 표시 아래 민트의 능력인 중심 근처에서 속도 절반이 표시된 화면">
+   <img src="guide/power.jpg?v=5" alt="2층 표시 아래 민트의 능력인 중심 근처에서 속도 절반이 표시된 화면">
    <p>첫 커스터드 이후엔 무작위예요. 일반 소다는 2~10층에 50%, 11~20층에 60%, 21층부터 70% 확률로 나와요.</p>
    <div id="flavorList"></div>
   </article>
@@ -142,5 +143,5 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 <button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
 <script src="three.min.js"></script>
 <script src="studio.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </html>

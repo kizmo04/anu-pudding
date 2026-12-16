@@ -212,7 +212,7 @@ for(const id of Object.keys(items))$('#'+id).onclick=()=>useItem(id)
 $('#guide').onclick=panel
 const guideTabs=[...document.querySelectorAll('#topics button')]
 const guidePages=[...document.querySelectorAll('#pages article')]
-const photos=['guide/custard.jpg', 'guide/berry.jpg', 'guide/mint.jpg', 'guide/grape.jpg', 'guide/orange.jpg','guide/soda.jpg']
+const photos=['guide/custard.jpg?v=5', 'guide/berry.jpg?v=5', 'guide/mint.jpg?v=5', 'guide/grape.jpg?v=5', 'guide/orange.jpg?v=5','guide/soda.jpg?v=5']
 const tips=['노란 원이 뜨는 범위가 두 배예요.','떨어지는 동안 중앙과의 거리가 절반으로 줄어요.','중앙 근처에서는 절반 속도로 움직여요.','퍼펙트 한 번에 콤보 2점을 얻어요.','가장자리를 살짝 벗어나도 안쪽으로 튕겨요.','특수능력이 없어요. 점선을 보고 중앙을 노리세요.']
 $('#flavorList').innerHTML=powers.map(([name,,color],i)=>
  '<div class="flavor"><img alt="'+name+'" src="'+photos[i]+'"><div><strong style="color:'+color+'">'+name+'</strong>'+tips[i]+'</div></div>'
