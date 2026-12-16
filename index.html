@@ -63,10 +63,10 @@ dialog h2{font-size:28px}
 #help .flavor img{height:auto;object-fit:contain;border-radius:10px}
 .flavor strong{display:block;font-weight:400;font-size:18px}
 #resume,#home{flex-shrink:0}
-#help:not([hidden])+#resume{height:46px;font-size:21px;margin:16px auto 6px}
+#help:not([hidden])~#resume{height:46px;font-size:21px;margin:16px auto 6px}
 #home{margin-top:9px;height:36px;font-size:16px}
 @media(max-width:365px){#help{font-size:14px}dialog{padding:13px 10px}#topics button{font-size:14px}}
-@media(max-height:510px){dialog{padding:6px 14px}dialog h2{font-size:21px}#topics{margin:3px 0}#help:not([hidden])+#resume{margin:7px auto;height:36px}#home{margin:4px auto}}
+@media(max-height:510px){dialog{padding:6px 14px}dialog h2{font-size:21px}#topics{margin:3px 0}#help:not([hidden])~#resume{margin:7px auto;height:36px}#home{margin:4px auto}}
 @media(max-height:740px){#guide{height:30px;margin-top:9px}#actions small{display:none}#tray button,#guard{padding:4px 0;gap:1px;font-size:14px}}
 kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;background:#faf6ff;color:#6538a3;font:inherit;text-align:center;min-width:1.65em;border-radius:6px;padding:0 5px}
 #tray kbd{font-size:12px;vertical-align:2px;min-width:16px;padding:0 3px}
@@ -74,12 +74,33 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 #help dt{text-align:center}
 #help dd{margin:0}
 @media(max-width:370px){#tray button,#guard{font-size:13px}#topics button{font-size:13px}}
+#best{pointer-events:auto;cursor:pointer}
+#best:after{content:'›';color:#8852e3}
+#actions .links{display:flex;justify-content:center;gap:8px}
+.links #guide,#openRecords{margin:1.5vh 0 0;font-size:16px;height:36px;padding:0 13px}
+#records[open]{display:flex;flex-direction:column;max-height:88dvh;max-width:420px;background:#fffaff;padding:22px 18px 18px}
+.recordHead{display:flex;justify-content:center;align-items:center;position:relative}
+#closeRecords{position:absolute;right:0;padding:0;width:34px;height:34px;font-size:24px}
+#recordTabs{display:flex;gap:4px;margin:20px 0 12px;background:#eee7ff;padding:4px;border-radius:24px}
+#recordTabs button{flex:1;padding:0;height:36px;background:none;border:none;box-shadow:none;font-size:16px}
+#recordTabs [aria-pressed=true]{background:#8046d8;color:white}
+#recordBody{overflow-y:auto;overscroll-behavior:contain;min-height:150px;word-break:keep-all;touch-action:pan-y}
+#profile{padding:8px 6px;text-align:left}
+#nickname{display:block;width:100%;padding:12px;border:2px solid #d6c1ff;border-radius:14px;font:inherit;color:#503675;margin:8px 0;user-select:text}
+#profile div,#recordStatus,#roundState{font-size:15px;color:#725893;line-height:1.5;margin:9px 0}
+#saveName{height:44px;font-size:20px;margin:18px auto 10px}
+#recordList>div{display:flex;align-items:center;padding:10px 8px;gap:10px;border-bottom:1px solid #ece3ff;font-size:16px;text-align:left}
+#recordList span:last-child{margin-left:auto;white-space:nowrap;color:#773dd6;font-size:19px}
+#recordList .mine{background:#fff0bb;border-radius:14px}
+#moreRecords,#profileShortcut,#resultsRecords{font-size:16px;margin:12px auto 3px;height:36px;flex-shrink:0}
+#resultsRecords{margin-bottom:18px}
+@media(max-width:365px),(max-height:720px){.links #guide,#openRecords{font-size:14px;height:31px;padding:0 10px}#recordList>div{font-size:14px;gap:6px}}
 </style>
 <main>
 <canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
-<header><div id="best"><svg viewBox="0 0 24 24" fill="#ffcb44" stroke="#efa327" stroke-width="1.6" stroke-linejoin="round"><path d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12" fill="none"/><path d="M6 3H18Q18 15 13 15V19H17V21H7V19H11V15Q6 15 6 3Z"/><path d="M9 6L10 10" stroke="white" stroke-linecap="round"/></svg>최고 기록 <b>0층</b></div>
+<header><button id="best" title="내 기록 보기"><svg viewBox="0 0 24 24" fill="#ffcb44" stroke="#efa327" stroke-width="1.6" stroke-linejoin="round"><path d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12" fill="none"/><path d="M6 3H18Q18 15 13 15V19H17V21H7V19H11V15Q6 15 6 3Z"/><path d="M9 6L10 10" stroke="white" stroke-linecap="round"/></svg>최고 기록 <b>0층</b></button>
 <nav><button id="sound" aria-label="소리"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8H7L13 3V21L7 16H3Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="info" aria-label="게임 방법">?</button></nav></header>
-<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small><button id="guide">📖 게임 가이드</button></div>
+<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small><div class="links"><button id="guide">📖 게임 가이드</button><button id="openRecords">🏆 랭킹 · 내 기록</button></div></div>
 <section hidden id="tray" aria-label="아이템">
 <button id="slow"></button><button id="magnet"></button><div id="guard" aria-live="polite"></div>
 </section>
@@ -140,8 +161,30 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
   </article>
  </div>
 </section>
-<button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
+<div id="roundState" hidden></div><button id="resultsRecords" hidden>🏆 랭킹 · 내 기록</button><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
+<dialog id="records" aria-label="랭킹과 내 기록">
+ <div class="recordHead"><h2>푸딩 기록장</h2><button id="closeRecords" aria-label="기록장 닫기">×</button></div>
+ <div id="recordTabs">
+  <button data-view="ranking">전체 랭킹</button>
+  <button data-view="history">내 기록</button>
+  <button data-view="name">닉네임</button>
+ </div>
+ <div id="recordBody">
+  <form id="profile" hidden>
+   <label for="nickname">랭킹에 표시할 닉네임</label>
+   <input id="nickname" autocomplete="off" placeholder="한글, 영문, 숫자, _  2~12자" maxlength="12" required>
+   <div>저장하면 이 브라우저에서 완료한 판을 동기화하고 닉네임과 최고 층수를 공개해요. 실명 등 개인정보는 피해주세요.</div>
+   <div>내 기록은 이 브라우저에서만 볼 수 있어요. 사이트 데이터를 지우면 다시 접근할 수 없어요.</div>
+   <button class="primary" id="saveName">닉네임 저장</button>
+  </form>
+  <div id="recordStatus" role="status"></div>
+  <div id="recordList"></div>
+  <button id="moreRecords" hidden>더 보기</button>
+ </div>
+ <button id="profileShortcut">닉네임 설정</button>
+</dialog>
 <script src="three.min.js"></script>
 <script src="studio.js?v=4"></script>
-<script src="game.js?v=5"></script>
+<script src="records.js?v=1"></script>
+<script src="game.js?v=6"></script>
 </html>

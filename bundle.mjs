@@ -5,7 +5,8 @@ writeFileSync('Anu-Pudding.html', embedPhotos(read('index.html')
   .replace('url(Jua.ttf)', 'url(data:font/ttf;base64,'+readFileSync('Jua.ttf').toString('base64')+')')
   .replace('<script src="three.min.js"></script>', () => '<script>\n'+read('three.min.js')+'\n</script>\n<!--\n'+read('THREE-LICENSE.txt')+'\n-->')
   .replace('<script src="studio.js?v=4"></script>', () => '<script>\n'+read('studio.js')+'\n</script>')
-  .replace('<script src="game.js?v=5"></script>', () => '<script>\n'+read('game.js')+'\n</script>\n<!--\n'+read('OFL.txt')+'\n-->')))
+  .replace('<script src="records.js?v=1"></script>', () => '<script>\n'+read('records.js')+'\n</script>')
+  .replace('<script src="game.js?v=6"></script>', () => '<script>\n'+read('game.js')+'\n</script>\n<!--\n'+read('OFL.txt')+'\n-->')))
 
 // Static host upload with index.html at the archive root.
 import {mkdirSync,copyFileSync} from 'node:fs'

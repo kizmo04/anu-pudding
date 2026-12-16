@@ -201,7 +201,7 @@ function updateTray(){
  $('#guard').innerHTML='⭐ 수호별<span>'+(shield?'자동 구출 1회':'콤보 '+combo%3+' / 3')+'</span>'
 }
 function useItem(id){
- if(modal.open||mode!=='aim'||stack.length<nextCharge[id]||piece[id])return
+ if(records.open||modal.open||mode!=='aim'||stack.length<nextCharge[id]||piece[id])return
  piece[id]=true
  nextCharge[id]=stack.length+items[id].interval
  pop(480,1100,.2)
@@ -244,6 +244,7 @@ function pop(hz,end,duration=.15,delay=0){
 }
 function panel(){
  const help=mode==='menu',over=mode==='over'
+ $('#roundState').hidden=$('#resultsRecords').hidden=!over
  $('h2').textContent=help?'게임 가이드':over?stack.length+'층 성공!':'잠깐 쉬어가기'
  $('p').hidden=!over
  if(over)$('p').innerHTML='최고 기록 '+best+'층<br>아누와 한 번 더 도전해 볼까요?'
@@ -270,16 +271,16 @@ info.onclick=panel
 $('#resume').onclick=()=>{modal.close();if(mode==='over')start()}
 $('#home').onclick=()=>{modal.close();mode='menu';hud()}
 modal.oncancel=e=>{if(mode==='over')e.preventDefault()}
-document.onvisibilitychange=()=>{if(document.hidden&&!modal.open&&mode!=='menu')panel()}
+document.onvisibilitychange=()=>{if(document.hidden&&!records.open&&!modal.open&&mode!=='menu')panel()}
 function drop(){
- if(mode!=='aim'||modal.open)return
+ if(mode!=='aim'||modal.open||records.open)return
  mode='fall';age=0;piece.from=piece.y;piece.fromX=piece.x
  piece.target=piece.magnet?center():piece.flavor===1?(piece.x+center())/2:piece.x
  updateTray();pop(540,180,.23)
 }
 canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)drop()}
 onkeydown=e=>{
- if(modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(records.open||modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
  const shortcut=Object.entries(items).find(([,item])=>item.key===e.key||e.code==='Numpad'+item.key)
  if(shortcut&&mode==='aim'){e.preventDefault();useItem(shortcut[0]);return}
  if(e.code==='Space'){
@@ -369,7 +370,7 @@ function update(dt){
   piece.y=topY(stack.length)-72*sin(PI*t)
   if(t===1)land()
  }else if(mode==='bounce'&&age>.58){spawn();mode='aim';age=0;updateTray()}
- else if(mode==='miss'&&age>.78){mode='over';panel()}
+ else if(mode==='miss'&&age>.78){mode='over';records.finish(stack);panel()}
 }
 function game(){
  const n=stack.length,bounce=mode==='bounce',last=stack.at(-1)
@@ -429,7 +430,7 @@ function game(){
 let before=performance.now()
 function frame(now){
  const dt=min(.04,(now-before)/1000);before=now
- if(!modal.open){time+=dt;if(mode!=='menu')update(dt)}
+ if(!records.open&&!modal.open){time+=dt;if(mode!=='menu')update(dt)}
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(sky,0,0)
  c.setTransform(canvas.width/W,0,0,canvas.height/H,canvas.width/2,0);c.lineJoin=c.lineCap='round'
  for(let i=0;i<20;i++){
