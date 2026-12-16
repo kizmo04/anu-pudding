@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>아누의 푸딩 쌓기</title>
+<style>
+@font-face{font-family:Jua;src:url(Jua.ttf)}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{height:100dvh;margin:0;background:linear-gradient(#beb3ff,#e3d6ff 45%,#ffe2ed 78%,#fff6e1);color:#533777;font:18px Jua,sans-serif;overflow:hidden;touch-action:none}
+canvas,main{position:absolute;inset:0;width:100%;height:100%}
+header,nav,button,#best{display:flex;align-items:center;justify-content:center;gap:10px}
+header{position:absolute;top:max(20px,env(safe-area-inset-top));left:4%;right:4%;justify-content:space-between;pointer-events:none}
+button,#best{background:#fffcffed;border:2px solid white;box-shadow:0 4px 0 #9771c649,0 7px 18px #765aaa22;border-radius:50px;height:46px;font:inherit;color:inherit;padding:0 16px}
+button{cursor:pointer;pointer-events:auto;transition:transform .16s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px)}
+nav button{width:46px;padding:0;font-size:26px}
+svg{width:24px;height:24px}
+#best b{font-weight:400;color:#8852e3;font-size:22px}
+#actions{position:absolute;top:79%;width:100%;text-align:center}
+.primary{background:linear-gradient(#a981ff,#834af0);border:3px solid white;box-shadow:0 6px #6939be,0 12px 19px #6b3fba44,inset 0 3px #ffffff42;color:white;font-size:clamp(22px,3.6vh,34px);height:clamp(48px,8.2vh,78px);width:min(68vw,32vh,310px);margin:auto;text-shadow:0 2px #6339c6}
+small{display:block;margin-top:2.6vh;color:#755d96;font-size:clamp(14px,2vh,20px)}
+[hidden]{display:none!important}
+dialog{border:4px solid white;border-radius:34px;text-align:center;padding:28px 20px;background:#fff8ff;color:inherit;width:min(90vw,370px);box-shadow:0 14px 55px #46218f44}
+dialog::backdrop{background:#42246a50;backdrop-filter:blur(5px)}
+h2{margin:0;font-size:34px;font-weight:400}
+p{line-height:1.6;margin:16px 0 26px}
+#home{margin:20px auto 0}
+@media(max-width:600px),(max-height:650px){header{top:max(10px,env(safe-area-inset-top))}nav button,#best{height:38px}nav button{width:38px}#best{font-size:15px;padding:0 11px;gap:6px}svg{width:20px}}
+</style>
+<main>
+<canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
+<header><div id="best"><svg viewBox="0 0 24 24" fill="#ffcb44" stroke="#efa327" stroke-width="1.6" stroke-linejoin="round"><path d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12" fill="none"/><path d="M6 3H18Q18 15 13 15V19H17V21H7V19H11V15Q6 15 6 3Z"/><path d="M9 6L10 10" stroke="white" stroke-linecap="round"/></svg>최고 기록 <b>0층</b></div>
+<nav><button id="sound" aria-label="소리"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8H7L13 3V21L7 16H3Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="info" aria-label="게임 방법">?</button></nav></header>
+<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small></div>
+</main>
+<dialog><h2></h2><p></p><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
+<script src="three.min.js"></script>
+<script src="studio.js"></script>
+<script src="game.js"></script>
+</html>
