@@ -3,7 +3,7 @@ const records=(()=>{
  const url='https://bavxzvhsqbqjhvbjemzv.supabase.co',key='sb_publishable_GEwZjt-v-OI0azbeWncmjg_HjQamIh0'
  const el=id=>document.getElementById(id)
  const dialog=el('records'),status=el('recordStatus'),list=el('recordList'),more=el('moreRecords')
- let onRegistered,view,page,revision=0,guest=[],syncing
+ let onRegistered,view,page,revision=0,guest=[],syncing,round
  const read=(key,otherwise='')=>{try{return localStorage.getItem(key)||otherwise}catch{return otherwise}}
  const nickname=()=>read('anu.name')
  function secret(){
@@ -31,9 +31,13 @@ const records=(()=>{
   while(nickname()){
    const batch=localGames().filter(g=>!g.synced).slice(0,50)
    if(!batch.length)return
-   await rpc('save',{games:batch})
+   const reviews=await rpc('save',{games:batch})
    const ids=new Set(batch.map(g=>g.id))
-   const updated=localGames().map(g=>ids.has(g.id)?{...g,synced:true}:g)
+   const updated=localGames().map(g=>{
+    if(!ids.has(g.id))return g
+    const {moves,ticket,...summary}=g
+    return {...summary,synced:true,review:reviews[g.id]}
+   })
    localStorage.setItem('anu.games',JSON.stringify(updated.filter((g,i)=>i<200||!g.synced)))
    guest=[]
   }
@@ -74,7 +78,7 @@ const records=(()=>{
   if(!rows.length&&!page)status.textContent=ranking?'아직 등록된 기록이 없어요. 첫 순위에 도전하세요!':'아직 완료한 게임이 없어요.'
   for(const r of rows.slice(0,20)){
    if(ranking)row([r.place+'위',r.nickname+(r.mine?' · 나':''),r.best+(view==='streaks'?'회':'층')],r.mine)
-   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회 · 연속 '+(r.streak??'–'),r.floors+'층'])
+   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회 · 연속 '+(r.streak??'–'),r.floors+'층'+(r.review?' · 검토 중':'')])
   }
   more.hidden=rows.length<=20
  }
@@ -146,15 +150,27 @@ const records=(()=>{
    if(nickname()&&read('anu.player'))begin()
    else show('name',begin)
   },
-  finish(stack){
-   const result={id:crypto.randomUUID(),floors:stack.length,streak:longest,perfect:stack.filter(g=>g.perfect).length,played:new Date().toISOString()}
+  begin(seed){
+   const id=crypto.randomUUID()
+   round={id,ticket:rpc('begin',{games:[{id,seed}]}).catch(()=>null)}
+  },
+  async finish(stack){
+   const {id,ticket}=round
+   const moves=stack.map(g=>[g.aimMs,g.release,g.scale,Number(!!g.magnet),Number(!!g.slow),g.travel])
+   const result={id,moves,floors:stack.length,streak:longest,perfect:stack.filter(g=>g.perfect).length,played:new Date().toISOString()}
+   const state=el('roundState')
+   state.textContent='기록 확인 중…'
+   result.ticket=await ticket
    try{
     localStorage.setItem('anu.games',JSON.stringify([result,...localGames()]))
     guest=[]
    }catch{guest.unshift(result)}
-   const state=el('roundState')
-   state.textContent=nickname()?'기록 저장 중…':'닉네임을 설정하면 랭킹에 참여할 수 있어요.'
-   if(nickname())sync().then(()=>{state.textContent=nickname()+' · 기록 저장 완료'}).catch(()=>{state.textContent='서버 저장 대기 중 · 내 기록에서 다시 시도하세요.'})
+   if(!nickname())return
+   try{
+    await sync()
+    if(!localGames().find(g=>g.id===id)?.synced)await sync()
+    if(round.id===id)state.textContent=localGames().find(g=>g.id===id)?.review?'내 기록에 저장 · 랭킹 검토 중':nickname()+' · 기록 저장 완료'
+   }catch{if(round.id===id)state.textContent='서버 저장 대기 중 · 내 기록에서 다시 시도하세요.'}
   }
  }
 })()

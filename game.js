@@ -257,7 +257,11 @@ function panel(){
 function start(){
  records.beforeStart(beginRound)
 }
+let flavorSeed,nextGust
 function beginRound(){
+ flavorSeed=crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1
+ records.begin(flavorSeed)
+ nextGust=6+Math.floor(Math.random()*4)
  stack=[];combo=0;shield=false;lean=streak=longest=0;document.body.classList.remove('invincible');nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
 }
 // First drop is forgiving. From floor 2 onwards the five special flavors share the remaining odds.
@@ -268,8 +272,12 @@ function drawFlavor(floor,roll=Math.random()){
 }
 function spawn(){
  const side=stack.length%2?1:-1
- piece={x:side*travel(),y:aimHeight(),phase:side*PI/2,flavor:drawFlavor(stack.length+1),
-  gust:!battle.active&&(stack.length+1)%7===0}
+ const floor=stack.length+1,gust=!battle.active&&floor===nextGust
+ if(gust)nextGust+=5+Math.floor(Math.random()*5)
+ flavorSeed=flavorSeed*16807%2147483647
+ piece={x:side*travel(),y:aimHeight(),phase:side*PI/2,flavor:drawFlavor(floor,flavorSeed/2147483647),
+  gust,windSpeed:1.28+Math.random()*.32,offset:Math.random()*tau,
+  variation:battle.active?0:min(.19,max(0,floor-3)*.009),frequency:2+Math.random()*2}
 }
 $('#start').onclick=start
 $('#sound').onclick=()=>{muted=!muted;try{localStorage.anuMuted=muted}catch{}hud();pop(570,900)}
@@ -280,6 +288,7 @@ modal.oncancel=e=>{if(mode==='over')e.preventDefault()}
 document.onvisibilitychange=()=>{if(document.hidden&&!battle.active&&!battle.open&&!records.open&&!modal.open&&mode!=='menu')panel()}
 function drop(){
  if(battle.paused||mode!=='aim'||modal.open||records.open)return
+ piece.aimMs=Math.round(age*1000);piece.release=piece.x;piece.travel=max(abs(piece.x),travel())
  mode='fall';age=0;piece.from=piece.y;piece.fromX=piece.x
  piece.target=piece.magnet?center():piece.flavor===1?(piece.x+center())/2:piece.x
  updateTray();pop(540,180,.23)
@@ -352,6 +361,7 @@ function projectedLean(dx){
 }
 function land(){
  const prev=center(),dx=piece.x-prev
+ piece.scale??=tolerance()
  const off=abs(dx)>allowance()
  const tipping=!off&&stack.length>=3&&abs(projectedLean(dx))>=tippingPoint
  if(off||tipping){
@@ -387,7 +397,10 @@ function update(dt){
  age+=dt
  if(mode==='aim'){
   piece.chill=piece.flavor===2&&abs(piece.x-center())<56
-  piece.speed=min(3.95,1.52+.13*stack.length)*(battle.wind?1.7:piece.gust&&streak<10?1.46+.22*sin(age*6):1)*(piece.slow?.5:1)*(piece.chill?.5:1)
+  const rhythm=age*piece.frequency+piece.offset
+  const variation=1+piece.variation*(.7*sin(rhythm)+.3*sin(rhythm*2.3))
+  const wind=battle.wind?1.7:piece.gust&&streak<10?piece.windSpeed+.18*sin(age*6):1
+  piece.speed=min(3.95,1.52+.13*stack.length)*variation*wind*(piece.slow?.5:1)*(piece.chill?.5:1)
   piece.phase+=dt*piece.speed
   piece.x=travel()*sin(piece.phase)
   piece.y=aimHeight()+5*sin(time*4)
