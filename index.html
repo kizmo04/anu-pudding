@@ -27,15 +27,35 @@ h2{margin:0;font-size:34px;font-weight:400}
 p{line-height:1.6;margin:16px 0 26px}
 #home{margin:20px auto 0}
 @media(max-width:600px),(max-height:650px){header{top:max(10px,env(safe-area-inset-top))}nav button,#best{height:38px}nav button{width:38px}#best{font-size:15px;padding:0 11px;gap:6px}svg{width:20px}}
+#guide{margin:1.7vh auto 0;height:38px;font-size:16px}
+#actions small{margin-top:1.9vh}
+#tray{position:absolute;bottom:max(2.6dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:7px;width:min(96vw,430px);align-items:stretch}
+#tray button,#guard{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;gap:4px;height:auto;min-width:0;padding:9px 0;border-radius:19px;background:#fffd;border:2px solid white;box-shadow:0 4px 0 #9771c640;color:#583a87;font-size:clamp(14px,4vw,18px)}
+#tray span{font-size:.79em;color:#765996}
+#tray button:disabled{cursor:default;transform:none}
+#tray .empty{background:#eee6f6ed;color:#796b8e}
+#tray .active,#guard.active{background:#fff0ba;border-color:#ffce54;color:#9d4d08}
+#tray .active span{color:#955216}
+#tray button:focus-visible{outline:3px solid #7840cf}
+#help{word-break:keep-all;font-size:16px;line-height:1.45;text-align:left;margin:14px auto 20px}
+#help h3{font-weight:400;margin:14px 0 5px;color:#8046dc;font-size:20px}
+#help div{display:flex;gap:8px;padding:4px 0}
+#help strong{font-weight:400;white-space:nowrap;min-width:73px}
+dialog{width:min(94vw,420px);max-height:90dvh;touch-action:pan-y;overscroll-behavior:contain;padding:22px 16px}
+dialog p{font-size:17px;margin:10px auto 18px}
+@media(max-height:740px){#guide{height:30px;margin-top:9px}#actions small{display:none}#tray button,#guard{padding:4px 0;gap:1px;font-size:14px}}
 </style>
 <main>
 <canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
 <header><div id="best"><svg viewBox="0 0 24 24" fill="#ffcb44" stroke="#efa327" stroke-width="1.6" stroke-linejoin="round"><path d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12" fill="none"/><path d="M6 3H18Q18 15 13 15V19H17V21H7V19H11V15Q6 15 6 3Z"/><path d="M9 6L10 10" stroke="white" stroke-linecap="round"/></svg>최고 기록 <b>0층</b></div>
 <nav><button id="sound" aria-label="소리"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8H7L13 3V21L7 16H3Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="info" aria-label="게임 방법">?</button></nav></header>
-<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small></div>
+<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small><button id="guide">📖 게임 가이드</button></div>
+<section hidden id="tray" aria-label="아이템">
+<button id="slow"></button><button id="magnet"></button><div id="guard" aria-live="polite"></div>
+</section>
 </main>
-<dialog><h2></h2><p></p><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
+<dialog><h2></h2><p></p><section id="help"></section><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
 <script src="three.min.js"></script>
 <script src="studio.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </html>
