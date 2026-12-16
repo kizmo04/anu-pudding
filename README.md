@@ -56,3 +56,9 @@ Supabase Realtime으로 상태 변경과 상대 미리보기에 필요한 이동
 
 - [Three.js](THREE-LICENSE.txt)
 - [배달의민족 주아체](OFL.txt)
+
+## 관리자 페이지
+
+GitHub Pages의 [푸딩 기록 심사](https://kizmo04.github.io/anu-pudding/admin/)에서 GitHub로 로그인합니다. Supabase Auth의 GitHub 제공자와 해당 관리자 URL의 리디렉션 허용이 필요합니다. 관리 화면은 Pages 배포에서 사용합니다. 단일 파일과 ZIP은 게임 전용입니다.
+
+서버는 활성 세션과 GitHub 계정 고유 번호를 확인합니다. 로그인은 탭을 닫거나 새로고침하면 풀립니다. 순위 제외는 개인 기록을 보존하며 제외 목록에서 복구할 수 있습니다. 승인과 복구 시 두 랭킹을 다시 집계합니다. 관리자 페이지에서 내린 결정은 pudding.decisions에 남습니다.

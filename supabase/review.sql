@@ -9,7 +9,7 @@ begin
  if target is null then return; end if;
  select player into strict owner_id from pudding.games where game=target and review is not null;
  perform 1 from pudding.players where id=owner_id for update;
- update pudding.games set review=null where player=owner_id and game=target;
+ update pudding.games set review=null,excluded_at=null where player=owner_id and game=target;
  update pudding.players set (best,longest)=(select max(floors),max(streak) from pudding.games
    where player=owner_id and review is null) where id=owner_id;
 end $$;

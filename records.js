@@ -78,7 +78,7 @@ const records=(()=>{
   if(!rows.length&&!page)status.textContent=ranking?'아직 등록된 기록이 없어요. 첫 순위에 도전하세요!':'아직 완료한 게임이 없어요.'
   for(const r of rows.slice(0,20)){
    if(ranking)row([r.place+'위',r.nickname+(r.mine?' · 나':''),r.best+(view==='streaks'?'회':'층')],r.mine)
-   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회 · 연속 '+(r.streak??'–'),r.floors+'층'+(r.review?' · 검토 중':'')])
+   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회 · 연속 '+(r.streak??'–'),r.floors+'층'+(r.excluded?' · 순위 제외':r.review?' · 검토 중':'')])
   }
   more.hidden=rows.length<=20
  }
