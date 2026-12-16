@@ -115,10 +115,6 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 #fight button{pointer-events:auto;height:34px;font-size:15px;padding:0 11px}
 #combatHeader{margin:6px auto;gap:16px}
 #clock,#myFloor{font-size:21px;color:#563686;text-shadow:0 2px white}
-#rivals{flex-wrap:wrap;gap:5px;width:min(100%,690px);margin:auto}
-#rivals button{display:block;font-size:14px;max-width:31%;height:30px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rivals button[aria-pressed=true]{background:#8b44da;color:white}
-#rivals button:disabled{opacity:.64}
 #combatBar{position:absolute;bottom:calc(max(2.6dvh,env(safe-area-inset-bottom)) + 76px);width:100%}
 #combatNote{height:24px;font-size:16px;text-shadow:0 1px 2px white}
 #combatBar button{background:#fff4c5;font-size:16px;min-width:min(41vw,165px)}
@@ -132,6 +128,19 @@ body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-
 @media(prefers-reduced-motion:reduce){body.invincible:after{animation:none}}
 #recordTabs button{font-size:15px}
 #topics{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px}
+#rivals{flex-wrap:nowrap;width:min(98%,540px);gap:5px;margin:auto}
+#rivals button{flex:1;min-width:0;max-width:134px;display:flex;flex-direction:column;gap:0;height:clamp(82px,14dvh,130px);padding:0;border:2px solid white;border-radius:16px;overflow:hidden;background:#fffaff;color:#614287}
+#rivals button[aria-pressed=true]{border-color:#8042da;background:#8042da;color:white}
+#rivals canvas{position:static;display:block;flex:1;height:0;min-height:0;width:100%;object-fit:contain;background:linear-gradient(#d4c9ff,#ffedf7);border-radius:13px}
+#rivals span{font-size:13px;line-height:20px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+#rivals button:disabled{opacity:.7}
+@media(min-width:900px){
+ #rivals{position:absolute;top:10%;left:3%;width:min(24%,340px);flex-wrap:wrap;gap:12px;justify-content:flex-start}
+ #rivals button{flex:none;width:47%;max-width:164px;height:min(22vh,173px)}
+ #rivals button:only-child{width:100%;max-width:300px;height:min(38vh,320px)}
+ #rivals span{font-size:16px;line-height:30px}
+}
+@media(max-height:620px){#rivals button{height:13vh}#rivals span{font-size:11px;line-height:15px}}
 </style>
 <main>
 <canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
@@ -166,6 +175,11 @@ body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-
     <img src="guide/perfect.jpg" alt="두 번 연속 중앙에 착지해 PERFECT! ×2가 뜬 화면">
     <div><h4>퍼펙트 콤보</h4>연달아 중앙에 놓으면 콤보가 올라가요.</div>
    </div>
+   <h4>균형을 잡으세요</h4>
+   <img src="guide/balance.jpg" alt="회오리가 불 때 균형 막대가 한쪽으로 치우친 화면">
+   푸딩은 양쪽 끝에서 번갈아 출발해요. 높이 쌓을수록 착지 범위가 좁아지고, 한쪽으로 계속 치우치면 4층부터 탑이 무너질 수 있어요. 분홍 점선은 위험 신호예요. 중앙을 맞히거나 화살표 쪽에 살짝 놓아 균형을 되찾으세요.
+   <h4>🌪️ 혼자 하기 · 7층마다 회오리</h4>
+   7층, 14층, 21층처럼 7의 배수 층에서는 푸딩이 빠르게 움직여요. 모래시계나 자석을 아껴 뒀다가 써 보세요.
    <p>탑 밖으로 떨어지면 게임이 끝나요. 수호별이나 무적 상태라면 한 번 살려 줘요.</p>
   </article>
   <article hidden>
@@ -189,12 +203,12 @@ body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-
   <article hidden>
    <h3>친구와 90초 푸딩 배틀</h3>
    <img src="guide/room.jpg" alt="방 만들기 버튼과 8자리 방 코드 참가 칸">
-   <p>처음에는 닉네임을 저장해요. 방장이 ‘같이 하기’에서 방을 만들고 코드를 눌러 링크를 공유해요. 친구는 링크를 열거나 8자리 코드를 입력한 뒤 ‘참가’를 눌러요. 방은 30분 동안 유효해요.</p>
+   <p>처음에는 닉네임을 저장해요. 방장이 ‘같이 하기’에서 방을 만들고 코드를 눌러 링크를 공유해요. 링크를 열면 닉네임 등록 후 바로 참가해요. 코드만 받았다면 8자리를 입력하고 ‘참가’를 누르세요. 방은 30분 동안 유효해요.</p>
    <h4>1. 방장이 대전 시작</h4>
    2~6명이 모이면 시작하세요. 3초 뒤 함께 출발해요. 마지막까지 남으면 승리! 90초가 지나면 생존자 중 최고층이 이겨요. 동점은 공동 승리예요.
    <h4>2. 공격할 상대 선택</h4>
-   <img src="guide/rivals.jpg" alt="화면 상단에서 보라색으로 선택한 상대와 남은 시간">
-   상단에서 상대의 이름을 누르세요. 보라색이 공격 대상이에요.
+   <img src="guide/rivals.jpg?v=2" alt="상대의 실시간 푸딩 탑과 남은 시간">
+   작은 화면에서 상대의 푸딩이 움직이고 쌓이는 모습을 볼 수 있어요. 공격할 화면을 누르면 테두리가 보라색으로 바뀌어요.
    <h4>3. 공격과 방어</h4>
    <img src="guide/attacks.jpg" alt="회오리로 속도가 1.7배가 된 화면과 방어막 충전 표시">
    <h4>🌪️ 회오리 · 숫자 3</h4>상대 푸딩이 4초간 1.7배 빨라져요. 사용 후 4층을 더 쌓으면 충전돼요.
@@ -265,7 +279,7 @@ body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-
  </div>
  <div id="rules">
   <strong>끝까지 살아남거나 가장 높이 쌓으세요!</strong>
-  <div>상단에서 상대를 고르고 공격하세요. 시간이 끝나면 생존자 중 최고층이 승리해요.</div>
+  <div>작은 화면을 눌러 상대를 고르고 공격하세요. 시간이 끝나면 생존자 중 최고층이 승리해요.</div>
   <div>🌪️ 회오리 (3) · 4초간 상대 속도 1.7배<br>🛡️ 방어막 (4) · 다음 공격 1회 차단</div>
   <div>공격은 4층, 방어는 5층을 더 쌓으면 충전돼요. 대전은 일시정지할 수 없어요.</div>
  </div>
@@ -284,6 +298,6 @@ body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-
 <script src="three.min.js"></script>
 <script src="studio.js?v=4"></script>
 <script src="records.js?v=3"></script>
-<script src="battle.js?v=1"></script>
-<script src="game.js?v=8"></script>
+<script src="battle.js?v=2"></script>
+<script src="game.js?v=9"></script>
 </html>

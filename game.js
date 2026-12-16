@@ -167,7 +167,7 @@ function plate(y){
  })
 }
 const studio=makeStudio()
-let streak=0,longest=0
+let streak=0,longest=0,lean=0
 let shield=false
 let time=1,mode='menu',stack=[],piece,age=0,combo=0,best=0,muted=false,audio
 const modal=$('dialog'),actions=$('#actions'),info=$('#info')
@@ -248,7 +248,7 @@ function panel(){
  $('#roundState').hidden=$('#resultsRecords').hidden=!over
  $('h2').textContent=help?'게임 가이드':over?stack.length+'층 성공!':'잠깐 쉬어가기'
  $('p').hidden=!over
- if(over)$('p').innerHTML='최고 기록 '+best+'층 · 최장 연속 퍼펙트 '+longest+'회'
+ if(over)$('p').innerHTML=(piece.collapse?'탑이 한쪽으로 기울어 무너졌어요.<br>':'')+'최고 기록 '+best+'층 · 최장 연속 퍼펙트 '+longest+'회'
  $('#help').hidden=over
  if(!over)showTopic(0)
  $('#resume').textContent=help?'닫기':over?'다시 도전':'계속하기'
@@ -258,7 +258,7 @@ function start(){
  records.beforeStart(beginRound)
 }
 function beginRound(){
- stack=[];combo=0;shield=false;streak=longest=0;document.body.classList.remove('invincible');nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
+ stack=[];combo=0;shield=false;lean=streak=longest=0;document.body.classList.remove('invincible');nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
 }
 // First drop is forgiving. From floor 2 onwards the five special flavors share the remaining odds.
 function drawFlavor(floor,roll=Math.random()){
@@ -267,7 +267,9 @@ function drawFlavor(floor,roll=Math.random()){
  return roll<plainChance?5:Math.floor((roll-plainChance)*5/(1-plainChance))
 }
 function spawn(){
- piece={x:0,y:H*.37,phase:stack.length%2?PI:0,flavor:drawFlavor(stack.length+1)}
+ const side=stack.length%2?1:-1
+ piece={x:side*travel(),y:aimHeight(),phase:side*PI/2,flavor:drawFlavor(stack.length+1),
+  gust:!battle.active&&(stack.length+1)%7===0}
 }
 $('#start').onclick=start
 $('#sound').onclick=()=>{muted=!muted;try{localStorage.anuMuted=muted}catch{}hud();pop(570,900)}
@@ -335,11 +337,25 @@ function menu(){
  })
 }
 const layer=54
-function topY(n){return H*(battle.active?.718:.76)-min(n,4)*layer}
+function compactBattle(){return battle.active&&innerWidth<900}
+function aimHeight(){return H*(compactBattle()?.445:.37)}
+function topY(n){return H*(battle.active?.718:.76)-min(n,compactBattle()?3:4)*layer}
+// Express accuracy in fractions of travel so a narrow screen gives the same timing window.
+const travel=()=>min(187,W/2-79)
+const tolerance=()=>travel()/187
+const perfectWidth=()=>tolerance()*(piece.flavor===0?28:14)
+const allowance=()=>tolerance()*(stack.length?68-min(18,max(0,stack.length-5)*.9):100)
+const tippingPoint=1.48
+function projectedLean(dx){
+ if(!stack.length||abs(dx)<perfectWidth())return lean*.42
+ return lean*.84+dx/allowance()
+}
 function land(){
  const prev=center(),dx=piece.x-prev
- if(abs(dx)>(stack.length?68:100)){
-  if(piece.flavor===4&&abs(dx)<=105){
+ const off=abs(dx)>allowance()
+ const tipping=!off&&stack.length>=3&&abs(projectedLean(dx))>=tippingPoint
+ if(off||tipping){
+  if(off&&piece.flavor===4&&abs(dx)<=105*tolerance()){
    piece.rebound=true;piece.fromX=piece.x;mode='rescue';age=0;pop(330,820,.24);return
   }
   if(shield||streak>=10){
@@ -347,9 +363,10 @@ function land(){
    piece.saved=true;piece.fromX=piece.x;updateTray()
    mode='rescue';age=0;pop(1050,530,.3);return
   }
-  mode='miss';age=0;piece.dir=Math.sign(dx);pop(260,65,.6);return
+  piece.collapse=tipping;mode='miss';age=0;piece.dir=Math.sign(dx);pop(260,65,.6);return
  }
- piece.perfect=!piece.saved&&!piece.rebound&&abs(dx)<(piece.flavor===0?28:14)
+ piece.perfect=!piece.saved&&!piece.rebound&&abs(dx)<perfectWidth()
+ lean=max(-1.45,min(1.45,projectedLean(dx)))
  if(piece.perfect)piece.x=prev
  piece.dx=piece.saved?0:dx;stack.push(piece)
  streak=piece.perfect?streak+1:0
@@ -370,9 +387,10 @@ function update(dt){
  age+=dt
  if(mode==='aim'){
   piece.chill=piece.flavor===2&&abs(piece.x-center())<56
-  piece.phase+=dt*min(3.95,1.52+.13*stack.length)*(battle.wind?1.7:1)*(piece.slow?.5:1)*(piece.chill?.5:1)
-  piece.x=min(187,W/2-79)*sin(piece.phase)
-  piece.y=H*.37+5*sin(time*4)
+  piece.speed=min(3.95,1.52+.13*stack.length)*(battle.wind?1.7:piece.gust&&streak<10?1.46+.22*sin(age*6):1)*(piece.slow?.5:1)*(piece.chill?.5:1)
+  piece.phase+=dt*piece.speed
+  piece.x=travel()*sin(piece.phase)
+  piece.y=aimHeight()+5*sin(time*4)
  }else if(mode==='fall'){
   piece.y=piece.from+3000*age**2
   const progress=min(1,age/Math.sqrt(max(1,topY(stack.length)-piece.from)/3000))
@@ -389,7 +407,7 @@ function update(dt){
 function game(){
  const n=stack.length,bounce=mode==='bounce',last=stack.at(-1)
  const impact=bounce?age:mode==='aim'&&n?age+.58:10
- const scroll=n>4&&bounce?layer*(1-min(1,age*2.8))**2:0
+ const scroll=n>(compactBattle()?3:4)&&bounce?layer*(1-min(1,age*2.8))**2:0
  const base=topY(n)+n*layer-scroll
  if(base<H+50)plate(base)
  let y=base-max(0,n-12)*layer
@@ -398,13 +416,19 @@ function game(){
   const amp=exp(-3.9*t-depth*.33)
   const squash=.31*amp*sin(t*23)
   const sway=amp*sin(t*17)*(last.dx*.42+3)
-  pudding(stack[i].x+sway*.3,y,156,56,stack[i].flavor,squash,sway,amp*sin(t*19-.25)*min(1,t*32),depth>0)
+  const topple=mode==='miss'&&piece.collapse?max(0,age-depth*.06):0
+  const tilt=lean*min(1,abs(lean))*sin(time*7)*max(0,4-depth)
+  local(stack[i].x+sway*.3+tilt+(piece.dir||0)*topple**2*320,y+topple**2*540,()=>{
+   c.rotate((piece.dir||0)*topple*2.4)
+   pudding(0,0,156,56,stack[i].flavor,squash,sway,amp*sin(t*19-.25)*min(1,t*32),depth>0)
+  })
   y-=layer*(1-squash)
  }
  if(mode==='aim'||mode==='fall'){
   if(mode==='aim'){
    const target=piece.flavor===1?(piece.x+center())/2:piece.x
-   c.save();c.setLineDash([3,10]);shape('M'+piece.x+' '+(piece.y+12)+' L'+target+' '+y,null,'#ffffffde',3);c.restore()
+   const unsafe=abs(target-center())>allowance()||(n>=3&&abs(projectedLean(target-center()))>=tippingPoint)
+   c.save();c.setLineDash([3,10]);shape('M'+piece.x+' '+(piece.y+12)+' L'+target+' '+y,null,unsafe?'#ef648b':'#ffffffde',3);c.restore()
    oval(target,y,14,4,'#8546a944')
   }
   pudding(piece.x,piece.y,156,56,piece.flavor,mode==='fall'?-.1:.028*sin(time*6),5*cos(piece.phase),sin(piece.phase*3)*.34)
@@ -418,22 +442,33 @@ function game(){
   })
  }
  const sad=mode==='miss'||mode==='over'
- anu(piece.x,H*.37-106+5*sin(time*4),46,sad?'sad':bounce?'happy':'idle',mode==='aim'?-.15*cos(piece.phase):0)
+ anu(piece.x,aimHeight()-106+5*sin(time*4),46,sad?'sad':bounce?'happy':'idle',mode==='aim'?-.15*cos(piece.phase):0)
  studio?.finish()
  if(!battle.active)label(n+'층',0,83,42,'#7942cc',9)
  if(streak){
   const immortal=streak>=10
-  label(immortal?'무적 · '+streak+'연속':'연속 '+streak+'회',battle.active?0:113,battle.active?H*.435:84,immortal?18:17,immortal?'#d57700':'#a44394',6)
+  label(immortal?'무적 · '+streak+'연속':'연속 '+streak+'회',battle.active?0:113,battle.active?H*(compactBattle()?.51:.435):84,immortal?18:17,immortal?'#d57700':'#a44394',6)
   if(immortal)for(let i=0;i<14;i++)sparkle((i%2?1:-1)*(W/2-25-9*sin(i+time*3)),H*((i/14+time*.14)%1),10+4*sin(i+time*6),true)
  }
  const [name,effect,color]=powers[piece.flavor]
- const title=piece.invincible?'✨ 무적 구출':piece.saved?'⭐ 수호별 · 자동 구출':piece.magnet?'🧲 자석 · 자동 퍼펙트':piece.rebound?'🍊 오렌지 · 튕겨 착지!':name+'  ·  '+effect
- label(title,0,battle.active?H*.163:125,battle.active?16:18,color,7)
+ const title=piece.collapse?'균형을 잃었어요!':piece.invincible?'✨ 무적 구출':piece.saved?'⭐ 수호별 · 자동 구출':piece.magnet?'🧲 자석 · 자동 퍼펙트':piece.rebound?'🍊 오렌지 · 튕겨 착지!':name+'  ·  '+effect
+ label(title,0,compactBattle()?H*.238:125,battle.active?16:18,color,7)
  if(mode==='aim'){
-  const range=piece.flavor===0?28:14
+  const range=perfectWidth()
   oval(center(),y,range,5,'#ffffffaa')
   oval(center(),y,range*.83,3,abs(center()-piece.x)<range*(piece.flavor===1?2:1)?'#ffb223':'#b697ec')
   if(!battle.active&&(piece.slow||piece.chill))label(piece.slow&&piece.chill?'속도 ¼':'속도 ½',piece.x,piece.y+35,20,'#007967',6)
+  if(n&&!battle.active){
+   const gust=piece.gust&&streak<10
+   const warning=abs(lean)>=.55
+   const advice=warning?(lean>0?'← 왼쪽으로 균형 잡기':'오른쪽으로 균형 잡기 →'):'균형 안정'
+   label((gust?'🌪️ 회오리  ·  ':'')+advice,0,H*.835,19,warning?'#bf3155':gust?'#3856bf':'#7553ae',5)
+   const gy=H*.861
+   shape('M-92 '+gy+'H92',null,'#ee98b0',7)
+   shape('M-43 '+gy+'H43',null,'#57d3b7',7)
+   oval(lean*60,gy,8,8,'white');oval(lean*60,gy,5.5,5.5,warning?'#d63764':'#6032ac')
+  }
+  if(n&&battle.active&&abs(lean)>=.55)label(lean>0?'← 왼쪽으로':'오른쪽으로 →',0,H*.63,17,'#b82749',5)
   if(!n&&!battle.active)label('화면을 톡 눌러 떨어뜨리기',0,H*.849,20,'#8354b6',6)
  }
  if(impact<.88){
@@ -459,6 +494,7 @@ function frame(now){
  }
  studio?.begin()
  if(mode==='menu'){menu();studio?.finish()}else game()
+ battle.previewFrame(now)
  requestAnimationFrame(frame)
 }
 hud();requestAnimationFrame(frame)
