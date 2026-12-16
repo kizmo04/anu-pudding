@@ -164,7 +164,7 @@ function makeStudio(){
  const sauce=[[.77,.88,1],[.84,.84,1],[.868,.85,1],[.878,.88,.98],[.875,.91,.8],[.86,.96,.38],[.84,.996,.06],[.81,1.02,0],[.77,1.033,0],[.69,1.04,0],[.5,1.045,0],[.28,1.05,0],[.001,1.05,0]]
  const colors=[[0xffde78,0xdf611f],[0xffadce,0xf3376b],[0x90f2d9,0x23bf99],[0xd3aaff,0x994ade],[0xf6b787,0x873719]]
  const gel=[[.001,0],[.85,0],[.93,.009],[.976,.035],[.995,.074],[1,.13],[.99,.2],[.96,.34],[.93,.49],[.9,.64],[.87,.79],[.84,.91],[.812,.97],[.78,1.01],[.72,1.036],[.62,1.047],[.46,1.05],[.25,1.055],[.001,1.055]]
- const tints=[0,0xff216d,0x00dcb3,0x963bff,0xff761d]
+ const tints=[0,0xff216d,0x00dcb3,0x963bff,0xff761d,0x66bcff]
  const pool=[]
  let used,starCount
  function begin(){
@@ -206,6 +206,7 @@ function makeStudio(){
    if(index===2)return .895+.105*Math.cos(6*a)
    if(index===3)return .935+.065*Math.cos(10*a)
    if(index===4)return Math.pow(Math.pow(Math.abs(Math.sin(a)),4)+Math.pow(Math.abs(Math.cos(a)),4),-.25)*.92
+   if(index===5)return 1
    return .985+.015*Math.cos(12*a)
   })
   group.children.forEach((obj,k)=>{

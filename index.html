@@ -37,13 +37,42 @@ p{line-height:1.6;margin:16px 0 26px}
 #tray .active,#guard.active{background:#fff0ba;border-color:#ffce54;color:#9d4d08}
 #tray .active span{color:#955216}
 #tray button:focus-visible{outline:3px solid #7840cf}
-#help{word-break:keep-all;font-size:16px;line-height:1.45;text-align:left;margin:14px auto 20px}
-#help h3{font-weight:400;margin:14px 0 5px;color:#8046dc;font-size:20px}
-#help div{display:flex;gap:8px;padding:4px 0}
-#help strong{font-weight:400;white-space:nowrap;min-width:73px}
-dialog{width:min(94vw,420px);max-height:90dvh;touch-action:pan-y;overscroll-behavior:contain;padding:22px 16px}
-dialog p{font-size:17px;margin:10px auto 18px}
+dialog{width:min(94vw,460px);max-height:94dvh;touch-action:pan-y;overscroll-behavior:contain;padding:18px 16px}
+dialog[open]:has(#help:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
+dialog h2{font-size:28px}
+#help{min-height:0;display:flex;flex-direction:column;word-break:keep-all;font-size:16px;line-height:1.42;text-align:left;color:#624e7d}
+#topics{display:flex;background:#eee6ff;border-radius:24px;padding:4px;margin:12px 0 0}
+#topics button{background:transparent;border:none;box-shadow:none;font-size:16px;flex:1;padding:0;height:36px;white-space:nowrap}
+#topics button[aria-pressed=true]{background:#8050d7;color:white;box-shadow:0 2px 5px #55388633}
+#pages{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+#help h3,#help h4{font-weight:400;margin:14px 0 5px;color:#53268f;font-size:18px}
+#help h3{text-align:center;font-size:22px;margin:16px 0 10px}
+#help p{background:#efe7ff;border-radius:14px;padding:10px 12px;line-height:1.4;margin:10px 0 0;font-size:15px}
+#help img{display:block;width:100%;border-radius:15px}
+.aim,.result,.flavor{display:grid;grid-template-columns:48% 1fr;align-items:center;gap:13px}
+.aim figure{margin:0;position:relative;overflow:hidden;border-radius:16px}
+.aim figure img{margin-top:-2%}
+.aim i,.aim b{display:inline-grid;place-items:center;color:white;background:#773bd9;width:23px;height:23px;border-radius:50%;font:16px Jua;box-shadow:0 0 0 2px white}
+.aim i{position:absolute;left:8%;transform:translateY(-50%)}
+.aim i:after,.aim i:before{content:'';position:absolute;background:#773bd9;left:100%;width:clamp(5px,calc(11vw - 24px),34px);height:3px}
+.aim i:before{left:calc(100% + clamp(5px,11vw - 24px,34px) - 4px);width:9px;height:9px;transform:rotate(45deg);background:none;border:solid #773bd9;border-width:3px 3px 0 0}
+.aim h4:first-child,.result h4{margin-top:0}
+.result,.after{margin-top:14px}
+#flavorList{margin-top:8px}
+.flavor{grid-template-columns:21% 1fr;padding:3px 0;line-height:1.28;font-size:15px}
+.flavor strong{display:block;font-weight:400;font-size:18px}
+#resume,#home{flex-shrink:0}
+#help:not([hidden])+#resume{height:46px;font-size:21px;margin:16px auto 6px}
+#home{margin-top:9px;height:36px;font-size:16px}
+@media(max-width:365px){#help{font-size:14px}dialog{padding:13px 10px}#topics button{font-size:14px}}
+@media(max-height:510px){dialog{padding:6px 14px}dialog h2{font-size:21px}#topics{margin:3px 0}#help:not([hidden])+#resume{margin:7px auto;height:36px}#home{margin:4px auto}}
 @media(max-height:740px){#guide{height:30px;margin-top:9px}#actions small{display:none}#tray button,#guard{padding:4px 0;gap:1px;font-size:14px}}
+kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;background:#faf6ff;color:#6538a3;font:inherit;text-align:center;min-width:1.65em;border-radius:6px;padding:0 5px}
+#tray kbd{font-size:12px;vertical-align:2px;min-width:16px;padding:0 3px}
+#help dl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px 12px}
+#help dt{text-align:center}
+#help dd{margin:0}
+@media(max-width:370px){#tray button,#guard{font-size:13px}#topics button{font-size:13px}}
 </style>
 <main>
 <canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
@@ -54,8 +83,64 @@ dialog p{font-size:17px;margin:10px auto 18px}
 <button id="slow"></button><button id="magnet"></button><div id="guard" aria-live="polite"></div>
 </section>
 </main>
-<dialog><h2></h2><p></p><section id="help"></section><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
+<dialog><h2></h2><p></p><section id="help" hidden>
+ <div id="topics" role="group" aria-label="가이드 주제">
+  <button aria-pressed="true">쌓는 법</button><button aria-pressed="false">푸딩 능력</button><button aria-pressed="false">아이템</button><button aria-pressed="false">단축키</button>
+ </div>
+ <div id="pages">
+  <article>
+   <h3>노란 원이 보이면 톡!</h3>
+   <div class="aim">
+    <figure>
+     <img src="guide/aim.jpg" alt="딸기 푸딩 아래 흰 점선이 커스터드 중앙의 노란 원까지 이어진 모습">
+     <i style="top:51%">1</i><i style="top:85%">2</i>
+    </figure>
+    <div>
+     <h4><b>1</b> 점선 보기</h4>
+     흰 점선 끝이 푸딩이 떨어질 위치예요.
+     <h4><b>2</b> 중앙 맞추기</h4>
+     가운데 원이 노랗게 바뀌면 화면을 톡 누르세요. PC에서는 클릭하거나 스페이스바를 눌러요.
+    </div>
+   </div>
+   <div class="result">
+    <img src="guide/perfect.jpg" alt="두 번 연속 중앙에 착지해 PERFECT! ×2가 뜬 화면">
+    <div><h4>퍼펙트 콤보</h4>연달아 중앙에 놓으면 콤보가 올라가요.</div>
+   </div>
+   <p>푸딩이 옆으로 떨어지면 게임이 끝나요. 수호별이 있으면 한 번 살려 줘요.</p>
+  </article>
+  <article hidden>
+   <h3>푸딩마다 다른 능력이 있어요</h3>
+   <img src="guide/power.jpg" alt="2층 표시 아래 민트의 능력인 중심 근처에서 속도 절반이 표시된 화면">
+   <p>첫 커스터드 이후엔 무작위예요. 일반 소다는 2~10층에 50%, 11~20층에 60%, 21층부터 70% 확률로 나와요.</p>
+   <div id="flavorList"></div>
+  </article>
+  <article hidden>
+   <h3>아래 버튼으로 아이템 쓰기</h3>
+   <img src="guide/ready.jpg" alt="첫 판부터 사용할 수 있는 모래시계와 자석, 콤보 0점인 수호별">
+   <h4>⏳ 모래시계 · 숫자 1</h4>
+   이번 푸딩이 절반 속도로 움직여요. 원하는 위치에서 직접 떨어뜨리세요. 사용 후 7층을 쌓으면 다시 쓸 수 있어요.
+   <h4>🧲 자석 · 숫자 2</h4>
+   누르는 즉시 중앙에 착지해 퍼펙트! 사용 후 10층을 쌓으면 다시 쓸 수 있어요.
+   <h4>⭐ 수호별 · 자동 사용</h4>
+   연속 퍼펙트로 콤보 3점을 모으면 한 번의 실수를 막아 줘요. 한 개만 보관할 수 있어요.
+   <img class="after" src="guide/charged.jpg" alt="자석은 10층에 충전되고 노란 수호별은 자동 구출 1회가 준비된 화면">
+   <p>자석은 10층부터 다시 쓸 수 있어요. 노란 수호별은 지금 구출할 준비가 됐어요.</p>
+  </article>
+  <article hidden>
+   <h3>키보드로 플레이하기</h3>
+   <img src="guide/ready.jpg" alt="모래시계 옆 숫자 1과 자석 옆 숫자 2">
+   <dl>
+    <dt><kbd>Space</kbd></dt><dd>게임 시작 · 푸딩 떨어뜨리기</dd>
+    <dt><kbd>1</kbd></dt><dd>모래시계로 속도 줄이기</dd>
+    <dt><kbd>2</kbd></dt><dd>자석으로 즉시 중앙에 놓기</dd>
+    <dt><kbd>Esc</kbd></dt><dd>일시정지 · 가이드 닫기</dd>
+   </dl>
+   <p>아누가 푸딩을 옮길 때 숫자 키를 누르세요. 수호별은 자동으로 발동해요.</p>
+  </article>
+ </div>
+</section>
+<button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
 <script src="three.min.js"></script>
-<script src="studio.js"></script>
-<script src="game.js?v=2"></script>
+<script src="studio.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </html>

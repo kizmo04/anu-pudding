@@ -113,14 +113,14 @@ function pudding(x,y,w,h,index,squash=0,shift=0,ripple=0,covered=false){
  local(x,y,()=>{
   c.scale(w/200,h/80)
   c.transform(1+squash*.48,0,-shift/80,1-squash,0,0)
-  let [light,mid,dark,top,syrup,edge]=flavors[index]
+  let [light,mid,dark,top,syrup,edge]=flavors[index]||flavors[0]
   // The middle bulges out on compression, then catches up with the rim.
   const bulge=39*squash, wave=ripple*7
   const body=`M-79 -78 Q-77 -89 0 -89 Q77 -89 79 -78
    Q${89+bulge-wave} -48 99 -14 C110 20 -110 20 -99 -14
    Q${-89-bulge-wave} -48 -79 -78Z`
   if(index!==0){
-   const tint=['','#ff397e','#00cbb1','#a752ef','#ff881a'][index]
+   const tint=['','#ff397e','#00cbb1','#a752ef','#ff881a','#92ceff'][index]
    const wobble=18*ripple+shift*.55
    shape(body,vertical(-89,103,tint+'88',tint+'ce',tint+'aa',tint+'75'),'#ffffffaa',1.4)
    c.save();c.clip(new Path2D(body))
@@ -176,11 +176,12 @@ const powers=[
  ['🍓 딸기','떨어질 때 중심 쪽으로 이동','#cc2861'],
  ['🌿 민트','중심 근처에서 속도 절반','#007967'],
  ['🍇 포도','퍼펙트 성공 시 콤보 +2','#7437c4'],
- ['🍊 오렌지','가장자리에서도 튕겨 착지','#bd4900']
+ ['🍊 오렌지','가장자리에서도 튕겨 착지','#bd4900'],
+ ['🫧 소다','일반 푸딩 · 능력 없음','#295f9e']
 ]
 const items={
- slow:{name:'⏳ 모래시계',effect:'속도 절반',interval:4,key:'1'},
- magnet:{name:'🧲 자석',effect:'자동 퍼펙트',interval:6,key:'2'}
+ slow:{name:'⏳ 모래시계',effect:'속도 절반',interval:7,key:'1'},
+ magnet:{name:'🧲 자석',effect:'자동 퍼펙트',interval:10,key:'2'}
 }
 let nextCharge={}
 const center=()=>stack.at(-1)?.x??0
@@ -193,7 +194,7 @@ function updateTray(){
   button.disabled=mode!=='aim'||wait>0||active
   button.className=active?'active':wait>0?'empty':''
   const desc=active?'발동 중':wait>0?nextCharge[id]+'층에 충전':item.effect
-  button.innerHTML=item.name+'<span>'+desc+'</span>'
+  button.innerHTML='<div>'+item.name+' <kbd>'+item.key+'</kbd></div><span>'+desc+'</span>'
   button.title=item.effect+' ('+item.key+')'
  }
  $('#guard').className=shield?'active':''
@@ -209,14 +210,21 @@ function useItem(id){
 }
 for(const id of Object.keys(items))$('#'+id).onclick=()=>useItem(id)
 $('#guide').onclick=panel
-function guide(){
- return '<h3>푸딩 능력 · 자동 발동</h3>'+powers.map(([name,effect,color])=>
-  '<div><strong style="color:'+color+'">'+name+'</strong>'+effect+'</div>').join('')+
-  '<h3>아이템 · 하단에서 확인</h3>'+
-  '<div><strong>⏳ 모래시계</strong>누르면 이번 푸딩이 절반 속도로 움직여요. 4층마다 충전돼요.</div>'+
-  '<div><strong>🧲 자석</strong>누르면 바로 중앙에 떨어져요. 6층마다 충전돼요.</div>'+
-  '<div><strong>⭐ 수호별</strong>퍼펙트 콤보 3점마다 얻어요. 한 번 자동으로 구해 줘요. 최대 1개예요.</div>'
+const guideTabs=[...document.querySelectorAll('#topics button')]
+const guidePages=[...document.querySelectorAll('#pages article')]
+const photos=['guide/custard.jpg', 'guide/berry.jpg', 'guide/mint.jpg', 'guide/grape.jpg', 'guide/orange.jpg','guide/soda.jpg']
+const tips=['노란 원이 뜨는 범위가 두 배예요.','떨어지는 동안 중앙과의 거리가 절반으로 줄어요.','중앙 근처에서는 절반 속도로 움직여요.','퍼펙트 한 번에 콤보 2점을 얻어요.','가장자리를 살짝 벗어나도 안쪽으로 튕겨요.','특수능력이 없어요. 점선을 보고 중앙을 노리세요.']
+$('#flavorList').innerHTML=powers.map(([name,,color],i)=>
+ '<div class="flavor"><img alt="'+name+'" src="'+photos[i]+'"><div><strong style="color:'+color+'">'+name+'</strong>'+tips[i]+'</div></div>'
+).join('')
+function showTopic(index){
+ guideTabs.forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(i===index))
+  guidePages[i].hidden=i!==index
+ })
+ $('#pages').scrollTop=0
 }
+guideTabs.forEach((button,i)=>button.onclick=()=>showTopic(i))
 function hud(){
  updateTray()
  $('#best b').textContent=best+'층'
@@ -237,17 +245,24 @@ function pop(hz,end,duration=.15,delay=0){
 function panel(){
  const help=mode==='menu',over=mode==='over'
  $('h2').textContent=help?'게임 가이드':over?stack.length+'층 성공!':'잠깐 쉬어가기'
- $('p').innerHTML=over?'최고 기록 '+best+'층<br>아누와 한 번 더 도전해 볼까요?':'화면을 톡 누르거나 스페이스바로 떨어뜨려요.<br>중앙에 놓으면 퍼펙트! 빗나가면 게임이 끝나요.'
+ $('p').hidden=!over
+ if(over)$('p').innerHTML='최고 기록 '+best+'층<br>아누와 한 번 더 도전해 볼까요?'
  $('#help').hidden=over
- if(!over)$('#help').innerHTML=guide()
- $('#resume').textContent=help?'알겠어요':over?'다시 도전':'계속하기'
+ if(!over)showTopic(0)
+ $('#resume').textContent=help?'닫기':over?'다시 도전':'계속하기'
  $('#home').hidden=help;modal.showModal();modal.scrollTop=0
 }
 function start(){
  stack=[];combo=0;shield=false;nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
 }
+// First drop is forgiving. From floor 2 onwards the five special flavors share the remaining odds.
+function drawFlavor(floor,roll=Math.random()){
+ if(floor===1)return 0
+ const plainChance=floor<=10?.5:floor<=20?.6:.7
+ return roll<plainChance?5:Math.floor((roll-plainChance)*5/(1-plainChance))
+}
 function spawn(){
- piece={x:0,y:H*.37,phase:stack.length%2?PI:0,flavor:[0,1,2,3,4][stack.length%5]}
+ piece={x:0,y:H*.37,phase:stack.length%2?PI:0,flavor:drawFlavor(stack.length+1)}
 }
 $('#start').onclick=start
 $('#sound').onclick=()=>{muted=!muted;try{localStorage.anuMuted=muted}catch{}hud();pop(570,900)}
@@ -264,12 +279,13 @@ function drop(){
 }
 canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)drop()}
 onkeydown=e=>{
- if(modal.open||e.repeat)return
- if(e.key==='1'||e.key==='2'){useItem(e.key==='1'?'slow':'magnet');return}
+ if(modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ const shortcut=Object.entries(items).find(([,item])=>item.key===e.key||e.code==='Numpad'+item.key)
+ if(shortcut&&mode==='aim'){e.preventDefault();useItem(shortcut[0]);return}
  if(e.code==='Space'){
   e.preventDefault()
   if(mode==='menu')start();else drop()
- }else if(e.key==='Escape'&&mode!=='menu')panel()
+ }else if(e.key==='Escape'&&mode!=='menu'){e.preventDefault();panel()}
 }
 function label(str,x,y,size,color,outline=0){
  c.font=size+'px Jua,sans-serif';c.textAlign='center';c.textBaseline='middle'
@@ -426,3 +442,9 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 hud();requestAnimationFrame(frame)
+
+function openGuideLink(){
+ if(location.hash==='#guide'&&mode==='menu'&&!modal.open)panel()
+}
+window.addEventListener('hashchange',openGuideLink)
+openGuideLink()
