@@ -3,7 +3,7 @@ const records=(()=>{
  const url='https://bavxzvhsqbqjhvbjemzv.supabase.co',key='sb_publishable_GEwZjt-v-OI0azbeWncmjg_HjQamIh0'
  const el=id=>document.getElementById(id)
  const dialog=el('records'),status=el('recordStatus'),list=el('recordList'),more=el('moreRecords')
- let view,page,revision=0,guest=[],syncing
+ let onRegistered,view,page,revision=0,guest=[],syncing
  const read=(key,otherwise='')=>{try{return localStorage.getItem(key)||otherwise}catch{return otherwise}}
  const nickname=()=>read('anu.name')
  function secret(){
@@ -92,12 +92,18 @@ const records=(()=>{
   if(view==='name')el('nickname').value=nickname()
   else load()
  }
- function show(tab){
-  dialog.showModal()
+ function show(tab,afterSave){
+  onRegistered=afterSave
+  el('recordTabs').hidden=!!afterSave
+  el('recordTitle').textContent=afterSave?'닉네임을 정해 주세요':'푸딩 기록장'
+  el('saveName').textContent=afterSave?'저장하고 시작':'닉네임 저장'
   select(tab)
+  dialog.showModal()
+  if(afterSave)el('nickname').focus()
  }
  el('profile').onsubmit=async e=>{
   e.preventDefault()
+  if(el('saveName').disabled)return
   const name=el('nickname').value.trim().normalize('NFC')
   if(!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)){
    status.textContent='한글, 영문, 숫자, 밑줄로 2~12자를 입력해 주세요.'
@@ -105,16 +111,23 @@ const records=(()=>{
   }
   const current=revision
   el('saveName').disabled=true
+  el('nickname').readOnly=true
   status.textContent='닉네임을 저장하고 있어요…'
   try{
    await rpc('name',{name})
    localStorage.setItem('anu.name',name)
    el('roundState').textContent='내 기록에서 저장한 판을 확인하세요.'
-   if(current===revision)select('ranking')
+   if(current===revision&&dialog.open&&onRegistered){
+    const begin=onRegistered
+    onRegistered=null
+    dialog.close()
+    sync().catch(()=>{})
+    begin()
+   }else if(current===revision&&dialog.open)select('ranking')
    else sync().catch(()=>{})
   }catch(err){
    if(current===revision)status.textContent=err.message==='23505'?'이미 사용 중인 닉네임이에요.':'저장하지 못했어요. 연결과 브라우저 저장 설정을 확인해 주세요.'
-  }finally{el('saveName').disabled=false}
+  }finally{el('saveName').disabled=false;el('nickname').readOnly=false}
  }
  for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>select(button.dataset.view)
  el('profileShortcut').onclick=()=>select('name')
@@ -127,6 +140,10 @@ const records=(()=>{
  sync().catch(()=>{})
  return {
   get open(){return dialog.open},
+  beforeStart(begin){
+   if(nickname()&&read('anu.player'))begin()
+   else show('name',begin)
+  },
   finish(stack){
    const result={id:crypto.randomUUID(),floors:stack.length,perfect:stack.filter(g=>g.perfect).length,played:new Date().toISOString()}
    try{

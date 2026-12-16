@@ -254,6 +254,9 @@ function panel(){
  $('#home').hidden=help;modal.showModal();modal.scrollTop=0
 }
 function start(){
+ records.beforeStart(beginRound)
+}
+function beginRound(){
  stack=[];combo=0;shield=false;nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
 }
 // First drop is forgiving. From floor 2 onwards the five special flavors share the remaining odds.

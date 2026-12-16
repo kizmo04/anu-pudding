@@ -162,8 +162,8 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
  </div>
 </section>
 <div id="roundState" hidden></div><button id="resultsRecords" hidden>🏆 랭킹 · 내 기록</button><button class="primary" id="resume"></button><button id="home">처음으로</button></dialog>
-<dialog id="records" aria-label="랭킹과 내 기록">
- <div class="recordHead"><h2>푸딩 기록장</h2><button id="closeRecords" aria-label="기록장 닫기">×</button></div>
+<dialog id="records" aria-labelledby="recordTitle">
+ <div class="recordHead"><h2 id="recordTitle">푸딩 기록장</h2><button id="closeRecords" aria-label="기록장 닫기">×</button></div>
  <div id="recordTabs">
   <button data-view="ranking">전체 랭킹</button>
   <button data-view="history">내 기록</button>
@@ -172,7 +172,7 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
  <div id="recordBody">
   <form id="profile" hidden>
    <label for="nickname">랭킹에 표시할 닉네임</label>
-   <input id="nickname" autocomplete="off" placeholder="한글, 영문, 숫자, _  2~12자" maxlength="12" required>
+   <input id="nickname" enterkeyhint="go" autocomplete="off" placeholder="한글, 영문, 숫자, _  2~12자" maxlength="12" required>
    <div>저장하면 이 브라우저에서 완료한 판을 동기화하고 닉네임과 최고 층수를 공개해요. 실명 등 개인정보는 피해주세요.</div>
    <div>내 기록은 이 브라우저에서만 볼 수 있어요. 사이트 데이터를 지우면 다시 접근할 수 없어요.</div>
    <button class="primary" id="saveName">닉네임 저장</button>
@@ -185,6 +185,6 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 </dialog>
 <script src="three.min.js"></script>
 <script src="studio.js?v=4"></script>
-<script src="records.js?v=1"></script>
-<script src="game.js?v=6"></script>
+<script src="records.js?v=2"></script>
+<script src="game.js?v=7"></script>
 </html>
