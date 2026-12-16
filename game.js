@@ -167,6 +167,7 @@ function plate(y){
  })
 }
 const studio=makeStudio()
+let streak=0,longest=0
 let shield=false
 let time=1,mode='menu',stack=[],piece,age=0,combo=0,best=0,muted=false,audio
 const modal=$('dialog'),actions=$('#actions'),info=$('#info')
@@ -247,7 +248,7 @@ function panel(){
  $('#roundState').hidden=$('#resultsRecords').hidden=!over
  $('h2').textContent=help?'게임 가이드':over?stack.length+'층 성공!':'잠깐 쉬어가기'
  $('p').hidden=!over
- if(over)$('p').innerHTML='최고 기록 '+best+'층<br>아누와 한 번 더 도전해 볼까요?'
+ if(over)$('p').innerHTML='최고 기록 '+best+'층 · 최장 연속 퍼펙트 '+longest+'회'
  $('#help').hidden=over
  if(!over)showTopic(0)
  $('#resume').textContent=help?'닫기':over?'다시 도전':'계속하기'
@@ -257,7 +258,7 @@ function start(){
  records.beforeStart(beginRound)
 }
 function beginRound(){
- stack=[];combo=0;shield=false;nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
+ stack=[];combo=0;shield=false;streak=longest=0;document.body.classList.remove('invincible');nextCharge={slow:0,magnet:0};mode='aim';age=0;spawn();hud();pop(400,880)
 }
 // First drop is forgiving. From floor 2 onwards the five special flavors share the remaining odds.
 function drawFlavor(floor,roll=Math.random()){
@@ -274,16 +275,20 @@ info.onclick=panel
 $('#resume').onclick=()=>{modal.close();if(mode==='over')start()}
 $('#home').onclick=()=>{modal.close();mode='menu';hud()}
 modal.oncancel=e=>{if(mode==='over')e.preventDefault()}
-document.onvisibilitychange=()=>{if(document.hidden&&!records.open&&!modal.open&&mode!=='menu')panel()}
+document.onvisibilitychange=()=>{if(document.hidden&&!battle.active&&!battle.open&&!records.open&&!modal.open&&mode!=='menu')panel()}
 function drop(){
- if(mode!=='aim'||modal.open||records.open)return
+ if(battle.paused||mode!=='aim'||modal.open||records.open)return
  mode='fall';age=0;piece.from=piece.y;piece.fromX=piece.x
  piece.target=piece.magnet?center():piece.flavor===1?(piece.x+center())/2:piece.x
  updateTray();pop(540,180,.23)
 }
 canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0)drop()}
 onkeydown=e=>{
- if(records.open||modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(battle.open||battle.paused||records.open||modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(battle.active){
+  if(e.key==='Escape')return
+  battle.shortcut(e.code.startsWith('Numpad')?e.code.slice(-1):e.key)
+ }
  const shortcut=Object.entries(items).find(([,item])=>item.key===e.key||e.code==='Numpad'+item.key)
  if(shortcut&&mode==='aim'){e.preventDefault();useItem(shortcut[0]);return}
  if(e.code==='Space'){
@@ -330,15 +335,16 @@ function menu(){
  })
 }
 const layer=54
-function topY(n){return H*.76-min(n,4)*layer}
+function topY(n){return H*(battle.active?.718:.76)-min(n,4)*layer}
 function land(){
  const prev=center(),dx=piece.x-prev
  if(abs(dx)>(stack.length?68:100)){
   if(piece.flavor===4&&abs(dx)<=105){
    piece.rebound=true;piece.fromX=piece.x;mode='rescue';age=0;pop(330,820,.24);return
   }
-  if(shield){
-   shield=false;piece.saved=true;piece.fromX=piece.x;updateTray()
+  if(shield||streak>=10){
+   if(streak>=10)piece.invincible=true;else shield=false
+   piece.saved=true;piece.fromX=piece.x;updateTray()
    mode='rescue';age=0;pop(1050,530,.3);return
   }
   mode='miss';age=0;piece.dir=Math.sign(dx);pop(260,65,.6);return
@@ -346,6 +352,11 @@ function land(){
  piece.perfect=!piece.saved&&!piece.rebound&&abs(dx)<(piece.flavor===0?28:14)
  if(piece.perfect)piece.x=prev
  piece.dx=piece.saved?0:dx;stack.push(piece)
+ streak=piece.perfect?streak+1:0
+ longest=max(longest,streak)
+ document.body.classList.toggle('invincible',streak>=10)
+ if(streak===10){pop(550,1650,.5);pop(880,1760,.45,.18)}
+ battle.land()
  const gain=piece.flavor===3?2:1
  combo=piece.perfect?combo+gain:0
  if(piece.perfect&&combo%3<gain&&!shield){
@@ -359,7 +370,7 @@ function update(dt){
  age+=dt
  if(mode==='aim'){
   piece.chill=piece.flavor===2&&abs(piece.x-center())<56
-  piece.phase+=dt*min(3.95,1.52+.13*stack.length)*(piece.slow?.5:1)*(piece.chill?.5:1)
+  piece.phase+=dt*min(3.95,1.52+.13*stack.length)*(battle.wind?1.7:1)*(piece.slow?.5:1)*(piece.chill?.5:1)
   piece.x=min(187,W/2-79)*sin(piece.phase)
   piece.y=H*.37+5*sin(time*4)
  }else if(mode==='fall'){
@@ -373,7 +384,7 @@ function update(dt){
   piece.y=topY(stack.length)-72*sin(PI*t)
   if(t===1)land()
  }else if(mode==='bounce'&&age>.58){spawn();mode='aim';age=0;updateTray()}
- else if(mode==='miss'&&age>.78){mode='over';records.finish(stack);panel()}
+ else if(mode==='miss'&&age>.78){mode='over';if(battle.active)battle.out();else{records.finish(stack);panel()}}
 }
 function game(){
  const n=stack.length,bounce=mode==='bounce',last=stack.at(-1)
@@ -409,16 +420,21 @@ function game(){
  const sad=mode==='miss'||mode==='over'
  anu(piece.x,H*.37-106+5*sin(time*4),46,sad?'sad':bounce?'happy':'idle',mode==='aim'?-.15*cos(piece.phase):0)
  studio?.finish()
- label(n+'층',0,83,42,'#7942cc',9)
+ if(!battle.active)label(n+'층',0,83,42,'#7942cc',9)
+ if(streak){
+  const immortal=streak>=10
+  label(immortal?'무적 · '+streak+'연속':'연속 '+streak+'회',battle.active?0:113,battle.active?H*.435:84,immortal?18:17,immortal?'#d57700':'#a44394',6)
+  if(immortal)for(let i=0;i<14;i++)sparkle((i%2?1:-1)*(W/2-25-9*sin(i+time*3)),H*((i/14+time*.14)%1),10+4*sin(i+time*6),true)
+ }
  const [name,effect,color]=powers[piece.flavor]
- const title=piece.saved?'⭐ 수호별 · 자동 구출':piece.magnet?'🧲 자석 · 자동 퍼펙트':piece.rebound?'🍊 오렌지 · 튕겨 착지!':name+'  ·  '+effect
- label(title,0,125,18,color,7)
+ const title=piece.invincible?'✨ 무적 구출':piece.saved?'⭐ 수호별 · 자동 구출':piece.magnet?'🧲 자석 · 자동 퍼펙트':piece.rebound?'🍊 오렌지 · 튕겨 착지!':name+'  ·  '+effect
+ label(title,0,battle.active?H*.163:125,battle.active?16:18,color,7)
  if(mode==='aim'){
   const range=piece.flavor===0?28:14
   oval(center(),y,range,5,'#ffffffaa')
   oval(center(),y,range*.83,3,abs(center()-piece.x)<range*(piece.flavor===1?2:1)?'#ffb223':'#b697ec')
-  if(piece.slow||piece.chill)label(piece.slow&&piece.chill?'속도 ¼':'속도 ½',piece.x,piece.y+35,20,'#007967',6)
-  if(!n)label('화면을 톡 눌러 떨어뜨리기',0,H*.849,20,'#8354b6',6)
+  if(!battle.active&&(piece.slow||piece.chill))label(piece.slow&&piece.chill?'속도 ¼':'속도 ½',piece.x,piece.y+35,20,'#007967',6)
+  if(!n&&!battle.active)label('화면을 톡 눌러 떨어뜨리기',0,H*.849,20,'#8354b6',6)
  }
  if(impact<.88){
   c.save();c.globalAlpha=min(1,(.88-impact)*4)
@@ -426,14 +442,14 @@ function game(){
    const a=i*tau/10,r=70+impact*108
    sparkle(last.x+r*cos(a),topY(n)+20+r*.55*sin(a)-impact*55,10,i%2)
   }
-  label(last.rebound?'탱글! 다시 착지':last.saved?'수호별이 구했어요!':last.reward?'★ 수호별 획득!':combo?'PERFECT!'+(combo>1?' ×'+combo:''):'좋아요!',last.x*.4,topY(n)-scroll-15-impact*19,27,combo?'#ef8524':'#8751d9',8)
+  label(last.invincible?'무적으로 구출!':last.rebound?'탱글! 다시 착지':last.saved?'수호별이 구했어요!':last.reward?'★ 수호별 획득!':combo?'PERFECT!'+(streak>1?' ×'+streak:''):'좋아요!',last.x*.4,topY(n)-scroll-15-impact*19,27,combo?'#ef8524':'#8751d9',8)
   c.restore()
  }
 }
 let before=performance.now()
 function frame(now){
  const dt=min(.04,(now-before)/1000);before=now
- if(!records.open&&!modal.open){time+=dt;if(mode!=='menu')update(dt)}
+ if(!battle.paused&&!records.open&&!modal.open){time+=dt;if(mode!=='menu')update(dt)}
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(sky,0,0)
  c.setTransform(canvas.width/W,0,0,canvas.height/H,canvas.width/2,0);c.lineJoin=c.lineCap='round'
  for(let i=0;i<20;i++){
@@ -448,7 +464,9 @@ function frame(now){
 hud();requestAnimationFrame(frame)
 
 function openGuideLink(){
- if(location.hash==='#guide'&&mode==='menu'&&!modal.open)panel()
+ if(!battle.active&&!battle.open&&location.hash==='#guide'&&mode==='menu'&&!modal.open)panel()
 }
 window.addEventListener('hashchange',openGuideLink)
 openGuideLink()
+window.addEventListener('hashchange',battle.invite)
+battle.invite()

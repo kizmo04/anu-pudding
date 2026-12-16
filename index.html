@@ -60,6 +60,7 @@ dialog h2{font-size:28px}
 .result,.after{margin-top:14px}
 #flavorList{margin-top:8px}
 .flavor{grid-template-columns:21% 1fr;padding:3px 0;line-height:1.28;font-size:15px}
+#help p+.aim{margin-top:12px}
 #help .flavor img{height:auto;object-fit:contain;border-radius:10px}
 .flavor strong{display:block;font-weight:400;font-size:18px}
 #resume,#home{flex-shrink:0}
@@ -95,23 +96,60 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 #moreRecords,#profileShortcut,#resultsRecords{font-size:16px;margin:12px auto 3px;height:36px;flex-shrink:0}
 #resultsRecords{margin-bottom:18px}
 @media(max-width:365px),(max-height:720px){.links #guide,#openRecords{font-size:14px;height:31px;padding:0 10px}#recordList>div{font-size:14px;gap:6px}}
+#actions .playModes{display:flex;gap:10px;justify-content:center}
+.playModes .primary{margin:0;width:min(43vw,24vh,204px);font-size:clamp(19px,3vh,28px);gap:5px;padding:0 6px}
+#battleBtn{background:linear-gradient(#ff98c4,#ef4a94);box-shadow:0 6px #b63082,0 12px 19px #923a9233,inset 0 3px #ffffff45;text-shadow:0 2px #bf3479}
+#arena{touch-action:pan-y;word-break:keep-all}
+#arena .primary{height:48px;font-size:22px;margin:14px auto 18px}
+#joinForm,#combatHeader,#rivals,#combatBar>div{display:flex;justify-content:center;gap:8px;align-items:center}
+#joinForm{margin:18px auto}
+#invite{min-width:0;width:55%;font:inherit;border:2px solid #ddcaff;border-radius:24px;padding:10px;text-align:center;text-transform:uppercase;user-select:text}
+#rules{font-size:15px;line-height:1.45;background:#f0e8ff;padding:14px;border-radius:18px;text-align:left}
+#rules div{margin-top:7px}
+#roomStatus{font-size:16px;margin:12px 0;color:#803fab}
+#members>div{display:flex;justify-content:space-between;padding:7px 12px;border-radius:12px}
+#members .own{background:#fff0be}
+#copyRoom,#exitRoom{margin:14px auto;font-size:16px;height:36px}
+#launch:disabled,#combatBar button:disabled{opacity:.63;cursor:default}
+#fight{position:absolute;inset:0;pointer-events:none;text-align:center}
+#fight button{pointer-events:auto;height:34px;font-size:15px;padding:0 11px}
+#combatHeader{margin:6px auto;gap:16px}
+#clock,#myFloor{font-size:21px;color:#563686;text-shadow:0 2px white}
+#rivals{flex-wrap:wrap;gap:5px;width:min(100%,690px);margin:auto}
+#rivals button{display:block;font-size:14px;max-width:31%;height:30px;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rivals button[aria-pressed=true]{background:#8b44da;color:white}
+#rivals button:disabled{opacity:.64}
+#combatBar{position:absolute;bottom:calc(max(2.6dvh,env(safe-area-inset-bottom)) + 76px);width:100%}
+#combatNote{height:24px;font-size:16px;text-shadow:0 1px 2px white}
+#combatBar button{background:#fff4c5;font-size:16px;min-width:min(41vw,165px)}
+#castWard{background:#dcfffa!important}
+#countdown{position:absolute;top:41%;left:50%;transform:translateX(-50%);background:#512686ec;color:white;font-size:32px;padding:18px 32px;border-radius:30px;white-space:nowrap}
+body.fighting header{display:none}
+@media(max-height:740px){#combatBar{bottom:calc(max(2.6dvh,env(safe-area-inset-bottom)) + 53px)}#combatHeader{margin:3px auto}#fight button{height:26px;font-size:13px}#rivals button{height:22px}}
+
+body.invincible:after{content:'';pointer-events:none;position:fixed;inset:0;box-shadow:inset 0 0 35px 9px #ffd447,inset 0 0 78px #fff4bc;animation:aura 1.4s ease-in-out infinite alternate}
+@keyframes aura{to{opacity:.62;box-shadow:inset 0 0 64px 10px #ffaf36,inset 0 0 94px #ffeb87}}
+@media(prefers-reduced-motion:reduce){body.invincible:after{animation:none}}
+#recordTabs button{font-size:15px}
+#topics{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px}
 </style>
 <main>
 <canvas aria-label="아누와 함께 쌓는 푸딩 탑"></canvas>
 <header><button id="best" title="내 기록 보기"><svg viewBox="0 0 24 24" fill="#ffcb44" stroke="#efa327" stroke-width="1.6" stroke-linejoin="round"><path d="M6 5H2Q2 12 8 12M18 5H22Q22 12 16 12" fill="none"/><path d="M6 3H18Q18 15 13 15V19H17V21H7V19H11V15Q6 15 6 3Z"/><path d="M9 6L10 10" stroke="white" stroke-linecap="round"/></svg>최고 기록 <b>0층</b></button>
 <nav><button id="sound" aria-label="소리"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8H7L13 3V21L7 16H3Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="info" aria-label="게임 방법">?</button></nav></header>
-<div id="actions"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>게임 시작</button><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small><div class="links"><button id="guide">📖 게임 가이드</button><button id="openRecords">🏆 랭킹 · 내 기록</button></div></div>
+<div id="actions"><div class="playModes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path fill="white" d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>혼자 하기</button><button class="primary" id="battleBtn">⚡ 같이 하기</button></div><small>화면을 톡 눌러 푸딩을 쌓아보세요!</small><div class="links"><button id="guide">📖 게임 가이드</button><button id="openRecords">🏆 랭킹 · 내 기록</button></div></div>
 <section hidden id="tray" aria-label="아이템">
 <button id="slow"></button><button id="magnet"></button><div id="guard" aria-live="polite"></div>
 </section>
 </main>
 <dialog><h2></h2><p></p><section id="help" hidden>
  <div id="topics" role="group" aria-label="가이드 주제">
-  <button aria-pressed="true">쌓는 법</button><button aria-pressed="false">푸딩 능력</button><button aria-pressed="false">아이템</button><button aria-pressed="false">단축키</button>
+  <button aria-pressed="true">쌓는 법</button><button aria-pressed="false">푸딩 능력</button><button aria-pressed="false">아이템</button><button aria-pressed="false">같이 하기</button><button aria-pressed="false">무적</button><button aria-pressed="false">단축키</button>
  </div>
  <div id="pages">
   <article>
    <h3>노란 원이 보이면 톡!</h3>
+   <p>‘혼자 하기’ 또는 ‘같이 하기’를 누르고 처음 한 번 닉네임을 저장하세요.</p>
    <div class="aim">
     <figure>
      <img src="guide/aim.jpg" alt="딸기 푸딩 아래 흰 점선이 커스터드 중앙의 노란 원까지 이어진 모습">
@@ -128,7 +166,7 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
     <img src="guide/perfect.jpg" alt="두 번 연속 중앙에 착지해 PERFECT! ×2가 뜬 화면">
     <div><h4>퍼펙트 콤보</h4>연달아 중앙에 놓으면 콤보가 올라가요.</div>
    </div>
-   <p>푸딩이 옆으로 떨어지면 게임이 끝나요. 수호별이 있으면 한 번 살려 줘요.</p>
+   <p>탑 밖으로 떨어지면 게임이 끝나요. 수호별이나 무적 상태라면 한 번 살려 줘요.</p>
   </article>
   <article hidden>
    <h3>푸딩마다 다른 능력이 있어요</h3>
@@ -149,13 +187,40 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
    <p>자석은 10층부터 다시 쓸 수 있어요. 노란 수호별은 지금 구출할 준비가 됐어요.</p>
   </article>
   <article hidden>
+   <h3>친구와 90초 푸딩 배틀</h3>
+   <img src="guide/room.jpg" alt="방 만들기 버튼과 8자리 방 코드 참가 칸">
+   <p>처음에는 닉네임을 저장해요. 방장이 ‘같이 하기’에서 방을 만들고 코드를 눌러 링크를 공유해요. 친구는 링크를 열거나 8자리 코드를 입력한 뒤 ‘참가’를 눌러요. 방은 30분 동안 유효해요.</p>
+   <h4>1. 방장이 대전 시작</h4>
+   2~6명이 모이면 시작하세요. 3초 뒤 함께 출발해요. 마지막까지 남으면 승리! 90초가 지나면 생존자 중 최고층이 이겨요. 동점은 공동 승리예요.
+   <h4>2. 공격할 상대 선택</h4>
+   <img src="guide/rivals.jpg" alt="화면 상단에서 보라색으로 선택한 상대와 남은 시간">
+   상단에서 상대의 이름을 누르세요. 보라색이 공격 대상이에요.
+   <h4>3. 공격과 방어</h4>
+   <img src="guide/attacks.jpg" alt="회오리로 속도가 1.7배가 된 화면과 방어막 충전 표시">
+   <h4>🌪️ 회오리 · 숫자 3</h4>상대 푸딩이 4초간 1.7배 빨라져요. 사용 후 4층을 더 쌓으면 충전돼요.
+   <h4>🛡️ 방어막 · 숫자 4</h4>미리 켜 두면 다음 공격을 한 번 막아요. 사용 후 5층을 더 쌓으면 충전돼요.
+   <p>대전 중에는 일시정지가 없어요. 나가거나 30초 이상 연결이 끊기면 탈락해요.</p>
+  </article>
+  <article hidden>
+   <h3>퍼펙트 10연속이면 무적!</h3>
+   <img src="guide/glow.jpg" alt="화면 가장자리가 금빛으로 빛나고 무적과 연속 10회가 표시된 화면">
+   <h4>연속 횟수와 콤보 점수</h4>
+   정중앙에 한 번 놓을 때마다 연속 횟수가 1씩 올라가요. 포도는 수호별 콤보만 2점이에요. 자석으로 얻은 퍼펙트도 연속 1회로 세요.
+   <h4>✨ 무적 유지하기</h4>
+   10번 연속 퍼펙트부터 화면이 빛나요. 퍼펙트를 이어가는 동안 회오리를 막아요. 중앙을 벗어나면 무적이 끝나고 연속 횟수는 0으로 돌아가요.
+   <p>무적일 때 탑 밖으로 빗나간 푸딩은 한 번 구해 줘요. 수호별은 그대로 남아요.</p>
+   <h4>내 최장 기록은?</h4>‘랭킹 · 내 기록’에서 각 판의 최장 연속 횟수와 전체 연속 랭킹을 볼 수 있어요. 집계 전 기록은 – 로 표시돼요.
+  </article>
+  <article hidden>
    <h3>키보드로 플레이하기</h3>
    <img src="guide/ready.jpg" alt="모래시계 옆 숫자 1과 자석 옆 숫자 2">
    <dl>
     <dt><kbd>Space</kbd></dt><dd>게임 시작 · 푸딩 떨어뜨리기</dd>
     <dt><kbd>1</kbd></dt><dd>모래시계로 속도 줄이기</dd>
     <dt><kbd>2</kbd></dt><dd>자석으로 즉시 중앙에 놓기</dd>
-    <dt><kbd>Esc</kbd></dt><dd>일시정지 · 가이드 닫기</dd>
+    <dt><kbd>3</kbd></dt><dd>대전 · 선택한 상대에게 회오리</dd>
+    <dt><kbd>4</kbd></dt><dd>대전 · 방어막 켜기</dd>
+    <dt><kbd>Esc</kbd></dt><dd>혼자 하기 일시정지 · 가이드 닫기</dd>
    </dl>
    <p>아누가 푸딩을 옮길 때 숫자 키를 누르세요. 수호별은 자동으로 발동해요.</p>
   </article>
@@ -165,7 +230,7 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
 <dialog id="records" aria-labelledby="recordTitle">
  <div class="recordHead"><h2 id="recordTitle">푸딩 기록장</h2><button id="closeRecords" aria-label="기록장 닫기">×</button></div>
  <div id="recordTabs">
-  <button data-view="ranking">전체 랭킹</button>
+  <button data-view="ranking">층수 랭킹</button><button data-view="streaks">연속 랭킹</button>
   <button data-view="history">내 기록</button>
   <button data-view="name">닉네임</button>
  </div>
@@ -173,7 +238,7 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
   <form id="profile" hidden>
    <label for="nickname">랭킹에 표시할 닉네임</label>
    <input id="nickname" enterkeyhint="go" autocomplete="off" placeholder="한글, 영문, 숫자, _  2~12자" maxlength="12" required>
-   <div>저장하면 이 브라우저에서 완료한 판을 동기화하고 닉네임과 최고 층수를 공개해요. 실명 등 개인정보는 피해주세요.</div>
+   <div>저장하면 이 브라우저에서 완료한 판을 동기화하고 닉네임과 최고 층수, 최장 연속 퍼펙트 횟수를 공개해요. 실명 등 개인정보는 피해주세요.</div>
    <div>내 기록은 이 브라우저에서만 볼 수 있어요. 사이트 데이터를 지우면 다시 접근할 수 없어요.</div>
    <button class="primary" id="saveName">닉네임 저장</button>
   </form>
@@ -183,8 +248,42 @@ kbd{display:inline-block;border:1px solid #cdb8ed;box-shadow:0 2px #d9c7f5;backg
  </div>
  <button id="profileShortcut">닉네임 설정</button>
 </dialog>
+<dialog id="arena" aria-labelledby="arenaTitle">
+ <h2 id="arenaTitle">푸딩 배틀</h2>
+ <div id="entry">
+  <p>친구 2~6명이 함께하는 90초 대전</p>
+  <button id="createRoom" class="primary">방 만들기</button>
+  <form id="joinForm">
+   <input id="invite" aria-label="방 코드" placeholder="방 코드 8자리" maxlength="8" autocomplete="off" required>
+   <button>참가</button>
+  </form>
+ </div>
+ <div id="lobby" hidden>
+  <button id="copyRoom" title="초대 링크 복사"></button>
+  <div id="members"></div>
+  <button id="launch" class="primary">대전 시작</button>
+ </div>
+ <div id="rules">
+  <strong>끝까지 살아남거나 가장 높이 쌓으세요!</strong>
+  <div>상단에서 상대를 고르고 공격하세요. 시간이 끝나면 생존자 중 최고층이 승리해요.</div>
+  <div>🌪️ 회오리 (3) · 4초간 상대 속도 1.7배<br>🛡️ 방어막 (4) · 다음 공격 1회 차단</div>
+  <div>공격은 4층, 방어는 5층을 더 쌓으면 충전돼요. 대전은 일시정지할 수 없어요.</div>
+ </div>
+ <div id="roomStatus" role="status"></div>
+ <button id="exitRoom">닫기</button>
+</dialog>
+<div id="fight" hidden>
+ <div id="combatHeader"><button id="quitBattle">나가기</button><span id="clock"></span><span id="myFloor"></span></div>
+ <div id="rivals"></div>
+ <div id="countdown" hidden></div>
+ <div id="combatBar">
+  <div id="combatNote" aria-live="polite"></div>
+  <div><button id="castWind">🌪️ 회오리</button><button id="castWard">🛡️ 방어막</button></div>
+ </div>
+</div>
 <script src="three.min.js"></script>
 <script src="studio.js?v=4"></script>
-<script src="records.js?v=2"></script>
-<script src="game.js?v=7"></script>
+<script src="records.js?v=3"></script>
+<script src="battle.js?v=1"></script>
+<script src="game.js?v=8"></script>
 </html>

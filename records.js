@@ -17,14 +17,14 @@ const records=(()=>{
  function localGames(){
   try{return [...guest,...JSON.parse(read('anu.games','[]'))]}catch{return guest}
  }
- async function rpc(action,params={}){
-  const response=await fetch(url+'/rest/v1/rpc/anu_records',{
+ async function rpc(action,params={},endpoint="anu_records"){
+  const response=await fetch(url+'/rest/v1/rpc/'+endpoint,{
    method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
    body:JSON.stringify({action,secret:action==='ranking'?read('anu.player',null):secret(),...params}),
    signal:AbortSignal.timeout(10000)
   })
   const result=await response.json()
-  if(!response.ok)throw Error(result.code||'server')
+  if(!response.ok)throw Error(endpoint==='anu_records'?result.code:result.message)
   return result
  }
  async function upload(){
@@ -53,7 +53,7 @@ const records=(()=>{
   list.append(line)
  }
  async function load(){
-  const current=++revision,ranking=view==='ranking'
+  const current=++revision,ranking=view==='ranking'||view==='streaks'
   more.hidden=true
   status.textContent='기록을 불러오고 있어요…'
   let rows,offline=false
@@ -70,11 +70,11 @@ const records=(()=>{
    rows=localGames().slice(page*20,page*20+21)
   }
   if(current!==revision)return
-  status.textContent=ranking?'플레이어별 최고 기록 · 동점은 공동 순위':offline?'연결이 끊겨 이 기기의 기록만 보여 드려요.':nickname()?nickname()+' · 최근 플레이 순':'이 기기에 저장된 기록이에요.'
+  status.textContent=ranking?(view==='streaks'?'최장 연속 퍼펙트 · 동점은 공동 순위':'플레이어별 최고 기록 · 동점은 공동 순위'):offline?'연결이 끊겨 이 기기의 기록만 보여 드려요.':nickname()?nickname()+' · 최근 플레이 순':'이 기기에 저장된 기록이에요.'
   if(!rows.length&&!page)status.textContent=ranking?'아직 등록된 기록이 없어요. 첫 순위에 도전하세요!':'아직 완료한 게임이 없어요.'
   for(const r of rows.slice(0,20)){
-   if(ranking)row([r.place+'위',r.nickname+(r.mine?' · 나':''),r.best+'층'],r.mine)
-   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회',r.floors+'층'])
+   if(ranking)row([r.place+'위',r.nickname+(r.mine?' · 나':''),r.best+(view==='streaks'?'회':'층')],r.mine)
+   else row([new Date(r.played).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}), '퍼펙트 '+r.perfect+'회 · 연속 '+(r.streak??'–'),r.floors+'층'])
   }
   more.hidden=rows.length<=20
  }
@@ -139,13 +139,15 @@ const records=(()=>{
  addEventListener('online',()=>sync().catch(()=>{}))
  sync().catch(()=>{})
  return {
+  socket:url.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+key+'&vsn=1.0.0',
+  battle:(action,data)=>rpc(action,data,'anu_battle'),
   get open(){return dialog.open},
   beforeStart(begin){
    if(nickname()&&read('anu.player'))begin()
    else show('name',begin)
   },
   finish(stack){
-   const result={id:crypto.randomUUID(),floors:stack.length,perfect:stack.filter(g=>g.perfect).length,played:new Date().toISOString()}
+   const result={id:crypto.randomUUID(),floors:stack.length,streak:longest,perfect:stack.filter(g=>g.perfect).length,played:new Date().toISOString()}
    try{
     localStorage.setItem('anu.games',JSON.stringify([result,...localGames()]))
     guest=[]
