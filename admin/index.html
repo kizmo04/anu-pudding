@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://bavxzvhsqbqjhvbjemzv.supabase.co; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>푸딩 기록 심사 · 아누의 푸딩 쌓기</title>
-<link rel="stylesheet" href="./admin.css">
+<link rel="stylesheet" href="./admin.css?v=2">
 <main>
 <header><a href="../">🍮 아누의 푸딩 쌓기</a><button id="logout" hidden>로그아웃</button></header>
 <div id="gate"><div class="pudding">🍮</div><h1>푸딩 기록 심사</h1><p>운영자 전용 페이지예요.</p><button class="primary" id="login">GitHub로 로그인</button></div>
@@ -13,9 +13,10 @@
 <nav><button id="pending">검토 대기</button><button id="excluded">순위 제외</button><button id="refresh">새로고침</button></nav>
 <div class="layout">
 <section><div id="list"></div><footer><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></footer></section>
-<article id="detail" hidden><h2 id="title"></h2><p id="reason"></p><p id="numbers"></p><p id="profile"></p>
-<div id="charts"></div>
-<p>검토 사유는 참고 자료예요. 순위에서 제외해도 개인 기록은 남아요.</p>
+<article id="detail" hidden><h2 id="title"></h2><div id="analysis"></div><p id="reason"></p><p id="numbers"></p><p id="profile"></p>
+<div id="compare"></div><div id="charts"></div>
+<p>의심도는 참고용이며 자동으로 순위를 변경하지 않아요. 순위에서 제외해도 개인 기록은 남아요.</p>
 <button id="approve" class="primary">승인</button> <button id="exclude">순위 제외</button></article></div>
 </section></main>
-<script src="./admin.js"></script></html>
+<script src="./analysis.js?v=2"></script>
+<script src="./admin.js?v=2"></script></html>
